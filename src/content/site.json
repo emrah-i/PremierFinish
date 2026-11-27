@@ -1,0 +1,43 @@
+{
+  "businessName": "Premier Finish Cleaning",
+  "legalName": "EGS Cleaning LLC",
+  "url": "https://premierfinishcleaning.com",
+  "googleRating": null,
+  "email": "support@premierfinishcleaning.com",
+  "phone": "(240) 555-0142",
+  "phonePlaceholder": true,
+  "address": "Montgomery County, MD",
+  "businessHours": {
+    "Monday-Saturday": "9 AM-7 PM"
+  },
+  "businessHoursTimeZone": "Eastern Time",
+  "coverageProvisional": true,
+  "turnstileSiteKey": "",
+  "serviceAreas": [
+    {
+      "name": "Montgomery County, Maryland",
+      "shortName": "Montgomery County, MD",
+      "services": [
+        "standard",
+        "deep",
+        "recurring",
+        "move",
+        "specialty"
+      ],
+      "locations": [
+        { "city": "Bethesda", "state": "MD" },
+        { "city": "Chevy Chase", "state": "MD" },
+        { "city": "Clarksburg", "state": "MD" },
+        { "city": "Gaithersburg", "state": "MD" },
+        { "city": "Germantown", "state": "MD" },
+        { "city": "Kensington", "state": "MD" },
+        { "city": "Olney", "state": "MD" },
+        { "city": "Potomac", "state": "MD" },
+        { "city": "Rockville", "state": "MD" },
+        { "city": "Silver Spring", "state": "MD" },
+        { "city": "Takoma Park", "state": "MD" },
+        { "city": "Wheaton", "state": "MD" }
+      ]
+    }
+  ]
+}

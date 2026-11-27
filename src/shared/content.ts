@@ -1,0 +1,59 @@
+import siteConfig from '../content/site.json';
+
+export interface ServiceArea {
+  name: string;
+  shortName?: string;
+  locations?: { city: string; state?: string }[];
+  services: string[];
+}
+
+export const site = { ...siteConfig, serviceAreas: siteConfig.serviceAreas as ServiceArea[] };
+export const preview = !site.url || site.coverageProvisional;
+export const disclosureVersion = 'booking-intake-v1';
+export const disclosure = `By submitting this form, you authorize ${site.businessName} to contact you by phone or email about your cleaning request.`;
+export const marketingConsentVersion = 'marketing-email-v1';
+export const marketingConsentText = `I agree to receive marketing emails from ${site.businessName}`;
+
+export const photos = {
+  standard: { id: 'standard-cleaning', alt: 'Professional cleaner wiping a bright residential kitchen counter' },
+  deep: { id: 'deep-cleaning', alt: 'Professional cleaner carefully detailing a modern bathroom' },
+  recurring: { id: 'recurring-cleaning', alt: 'Cleaner maintaining a bright and comfortable living room' },
+  move: { id: 'move-cleaning', alt: 'Professional cleaner preparing an empty home for move-in' },
+  specialty: { id: 'specialty-cleaning', alt: 'Detailed residential cleaning supplies beside a polished kitchen appliance' },
+};
+
+export const cleaningCategories = [
+  {
+    id: 'standard',
+    name: 'Standard Cleaning',
+    description: 'Routine residential cleaning that keeps kitchens, bathrooms, bedrooms, and living areas comfortably maintained.',
+    photo: photos.standard,
+  },
+  {
+    id: 'deep',
+    name: 'Deep Cleaning',
+    description: 'A more detailed top-to-bottom reset for buildup, overlooked surfaces, and homes that need extra attention.',
+    photo: photos.deep,
+  },
+  {
+    id: 'recurring',
+    name: 'Recurring Cleaning',
+    description: 'Weekly, bi-weekly, or monthly visits built around your household and the rhythm of everyday life.',
+    photo: photos.recurring,
+  },
+  {
+    id: 'move',
+    name: 'Move-In & Move-Out Cleaning',
+    description: 'Detailed cleaning for empty or nearly empty homes before keys change hands.',
+    photo: photos.move,
+  },
+  {
+    id: 'specialty',
+    name: 'Specialty Cleaning & Add-Ons',
+    description: 'Quote-dependent extras for the tasks that fall outside a standard visit.',
+    photo: photos.specialty,
+  },
+] as const;
+
+const enabledServices = new Set(site.serviceAreas.flatMap(area => area.services));
+export const displayedCategories = cleaningCategories.filter(category => enabledServices.has(category.id));

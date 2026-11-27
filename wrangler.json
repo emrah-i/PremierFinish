@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "premier-finish-cleaning",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-11-05",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false }
+  },
+  "env": {
+    "staging": {
+      "name": "premier-finish-cleaning-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      "vars": { "ENVIRONMENT": "staging" }
+    },
+    "production": {
+      "name": "premier-finish-cleaning",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "premierfinishcleaning.com", "custom_domain": true },
+        { "pattern": "www.premierfinishcleaning.com", "custom_domain": true }
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "SITE_URL": "https://premierfinishcleaning.com",
+        "EMAIL_FROM": "support@premierfinishcleaning.com",
+        "LEAD_EMAIL": "support@premierfinishcleaning.com"
+      },
+      "ratelimits": [
+        {
+          "name": "RATE_LIMITER",
+          "namespace_id": "1003",
+          "simple": { "limit": 10, "period": 60 }
+        }
+      ]
+    }
+  }
+}
+
