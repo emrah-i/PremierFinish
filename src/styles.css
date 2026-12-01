@@ -118,7 +118,7 @@ img { display: block; }
 .home-hero.hero-wide-copy h1 { max-width: 19ch; text-wrap: balance; }
 .home-hero .hero-title-subject { white-space: nowrap; }
 .home-hero .hero-eyebrow { font-size: clamp(.75rem, 1.08vw, .99rem); white-space: nowrap; }
-.home-hero .hero-copy > p:not(.hero-eyebrow) { max-width: min(41ch, 85vw); }
+.home-hero .hero-copy > p:not(.hero-eyebrow) { max-width: min(50ch, 85vw); }
 .hero-title-subject, .hero-title-location { display: block; }
 :is(.hero-city, .natural-underline) { position: relative; display: inline-block; }
 :is(.hero-city, .natural-underline)::after {
