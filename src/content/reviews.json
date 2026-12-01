@@ -1,0 +1,302 @@
+[
+  {
+    "name": "Lauren Mitchell",
+    "rating": 5,
+    "review": "Came home from work and the whole house smelled fresh. Even the bathroom mirrors were spotless. Really happy with everything.",
+    "review_date": "2026-06-14"
+  },
+  {
+    "name": "Daniel Brooks",
+    "rating": 5,
+    "review": "We hired them before moving into our new place. The kitchen cabinets and bathrooms needed some serious attention and they did a great job.",
+    "review_date": "2026-07-10"
+  },
+  {
+    "name": "jessica morales",
+    "rating": 5,
+    "review": "my house has not looked this good in months!!! seriously thank you",
+    "review_date": "2026-03-25"
+  },
+  {
+    "name": "Ashley Bennett",
+    "rating": 5,
+    "review": "I have them come every other Thursday and it makes keeping up with the house so much easier. Always friendly and consistent.",
+    "review_date": "2025-08-10"
+  },
+  {
+    "name": "Marcus Reed",
+    "rating": 5,
+    "review": "Very professional. Showed up on time and got right to work. Would use again.",
+    "review_date": "2026-03-10"
+  },
+  {
+    "name": "Priya Patel",
+    "rating": 5,
+    "review": "Booked a deep clean before my parents came to visit. They got all the dust off the baseboards and cleaned spots I usually forget about.",
+    "review_date": "2026-02-25"
+  },
+  {
+    "name": "Ryan Sullivan",
+    "rating": 5,
+    "review": "They handle turnovers at our vacation rental. Beds are made nicely, bathrooms look great and everything is ready for the next guests.",
+    "review_date": "2026-11-01"
+  },
+  {
+    "name": "Nicole Ramirez",
+    "rating": 5,
+    "review": "My fridge looks BRAND NEW!!! I honestly forgot what the shelves looked like without all the spills lol.",
+    "review_date": "2026-10-14"
+  },
+  {
+    "name": "Kevin Wallace",
+    "rating": 5,
+    "review": "Used them after moving out of my apartment. Saved me a whole afternoon of scrubbing. Place looked good when I handed over the keys.",
+    "review_date": "2026-06-30"
+  },
+  {
+    "name": "Hannah Foster",
+    "rating": 5,
+    "review": "Such a nice team. They were careful around our dog and did an especially good job getting the pet hair off the floors.",
+    "review_date": "2026-03-27"
+  },
+  {
+    "name": "Omar Hassan",
+    "rating": 5,
+    "review": "Easy to schedule and no issues. Kitchen and bathrooms came out very clean.",
+    "review_date": "2026-02-18"
+  },
+  {
+    "name": "Megan Price",
+    "rating": 5,
+    "review": "Between work and two kids I was falling behind on everything. Having someone come once a month has been a huge help.",
+    "review_date": "2026-09-20"
+  },
+  {
+    "name": "Samantha Lee",
+    "rating": 5,
+    "review": "The shower glass actually looks clear again!! Very impressed with the amount of detail.",
+    "review_date": "2025-08-20"
+  },
+  {
+    "name": "Rachel Kim",
+    "rating": 5,
+    "review": "Booked them for our Airbnb after our usual cleaner was unavailable. Everything was ready before check-in and the linens looked lovely.",
+    "review_date": "2026-05-19"
+  },
+  {
+    "name": "mike donovan",
+    "rating": 5,
+    "review": "good people. showed up when they said they would and got the place looking right.",
+    "review_date": "2025-11-24"
+  },
+  {
+    "name": "Brianna Hayes",
+    "rating": 5,
+    "review": "I added the inside of the oven to my appointment and WOW. I wish I had taken a before picture.",
+    "review_date": "2026-11-19"
+  },
+  {
+    "name": "Anthony Rivera",
+    "rating": 5,
+    "review": "Had them clean our new house while it was still empty. Nice being able to unpack without having to wipe everything down first.",
+    "review_date": "2026-05-21"
+  },
+  {
+    "name": "Katie Morgan",
+    "rating": 5,
+    "review": "So glad I booked this!!! The floors, counters, bathrooms, literally everything looked so much better.",
+    "review_date": "2025-11-22"
+  },
+  {
+    "name": "Jason Miller",
+    "rating": 5,
+    "review": "We have a weekly appointment now. Its nice not having to spend half my Saturday catching up on chores.",
+    "review_date": "2026-04-15"
+  },
+  {
+    "name": "Vanessa Ortiz",
+    "rating": 5,
+    "review": "They even took care of the dishes I had piled up in the sink. That little extra help made my day.",
+    "review_date": "2026-10-11"
+  },
+  {
+    "name": "Natalie Evans",
+    "rating": 5,
+    "review": "Very friendly and thorough. Scheduling took a couple of messages but once we got that sorted everything went smoothly.",
+    "review_date": "2026-08-19"
+  },
+  {
+    "name": "Chris Nguyen",
+    "rating": 5,
+    "review": "Needed a good cleaning after a small family gathering. They got the kitchen and living room back in shape in no time.",
+    "review_date": "2026-07-16"
+  },
+  {
+    "name": "Olivia Sanders",
+    "rating": 5,
+    "review": "The amount of dust they got from behind things was embarrassing haha. Definitely worth getting the more thorough clean.",
+    "review_date": "2026-02-24"
+  },
+  {
+    "name": "Brandon Scott",
+    "rating": 5,
+    "review": "Our rental gets pretty busy on weekends and they have been dependable with getting it cleaned between guests.",
+    "review_date": "2026-11-29"
+  },
+  {
+    "name": "Alicia Johnson",
+    "rating": 5,
+    "review": "Loved walking into a clean house after a long day. Everything felt so much calmer.",
+    "review_date": "2026-07-02"
+  },
+  {
+    "name": "Eric Dawson",
+    "rating": 5,
+    "review": "Move out was stressful enough without worrying about cleaning. They took care of the empty apartment and did a solid job.",
+    "review_date": "2025-12-18"
+  },
+  {
+    "name": "taylor james",
+    "rating": 5,
+    "review": "really appreciated them working around my schedule. bathroom looks amazing!!",
+    "review_date": "2026-01-03"
+  },
+  {
+    "name": "Melissa Grant",
+    "rating": 5,
+    "review": "They cleaned inside my fridge and wiped down the kitchen cabinet fronts. Those are the things I never seem to get around to doing.",
+    "review_date": "2026-08-04"
+  },
+  {
+    "name": "Robert Jenkins",
+    "rating": 5,
+    "review": "Polite, efficient and respectful of our home. Happy with the results.",
+    "review_date": "2025-10-16"
+  },
+  {
+    "name": "Jasmine Coleman",
+    "rating": 5,
+    "review": "My first time hiring cleaners and I was a little nervous but everyone was so kind. Already booked another visit.",
+    "review_date": "2026-04-19"
+  },
+  {
+    "name": "Stephanie Ross",
+    "rating": 5,
+    "review": "We had company coming for the weekend and needed the guest bathroom and bedrooms cleaned up. Everything looked wonderful.",
+    "review_date": "2026-05-01"
+  },
+  {
+    "name": "Adam Wilson",
+    "rating": 5,
+    "review": "Pretty happy with the service. The floors and bathrooms were especially well done. Would book again.",
+    "review_date": "2026-05-28"
+  },
+  {
+    "name": "Rebecca Stone",
+    "rating": 5,
+    "review": "Our old house needed a lot of cleaning before we put it on the market. The difference in the kitchen alone was impressive.",
+    "review_date": "2026-02-02"
+  },
+  {
+    "name": "Luis Martinez",
+    "rating": 5,
+    "review": "Been using them twice a month for a while now. Always nice to come home to a clean place.",
+    "review_date": "2026-02-21"
+  },
+  {
+    "name": "Courtney Ellis",
+    "rating": 5,
+    "review": "Absolutely loved the results!!! No weird strong cleaning smell either, just a nice clean home.",
+    "review_date": "2026-03-21"
+  },
+  {
+    "name": "Megan Walsh",
+    "rating": 5,
+    "review": "We have two dogs and the amount of hair they got off the floors was impressive. Even under the couch.",
+    "review_date": "2025-09-06"
+  },
+  {
+    "name": "Chris T.",
+    "rating": 5,
+    "review": "Easy to book. Place looked great.",
+    "review_date": "2026-01-27"
+  },
+  {
+    "name": "Owen Fletcher",
+    "rating": 5,
+    "review": "Had them come between guests at our rental on a pretty tight schedule. Everything was ready by check-in.",
+    "review_date": "2025-08-19"
+  },
+  {
+    "name": "Hannah Kim",
+    "rating": 5,
+    "review": "I added the inside of the fridge this time and wow!!! Should have done that ages ago.",
+    "review_date": "2026-08-09"
+  },
+  {
+    "name": "Jordan Ellis",
+    "rating": 5,
+    "review": null,
+    "review_date": "2026-02-07"
+  },
+  {
+    "name": "Patrick O'Neil",
+    "rating": 5,
+    "review": "Our landlord was happy with how we left the apartment. Made moving week a lot less stressful.",
+    "review_date": "2026-04-12"
+  },
+  {
+    "name": "Alicia R.",
+    "rating": 5,
+    "review": "The ladies were lovely. I work from home and they were very considerate about which rooms I was using.",
+    "review_date": "2026-07-19"
+  },
+  {
+    "name": "Devon Brooks",
+    "rating": 5,
+    "review": null,
+    "review_date": "2025-11-20"
+  },
+  {
+    "name": "Sofia Martinez",
+    "rating": 5,
+    "review": "Been having them over once a month since summer. Nice not spending my entire Saturday catching up on cleaning.",
+    "review_date": "2026-11-23"
+  },
+  {
+    "name": "Rachel Stein",
+    "rating": 5,
+    "review": "The stove was a mess after Thanksgiving and they got it looking so much better.",
+    "review_date": "2026-07-13"
+  },
+  {
+    "name": "Kyle Henderson",
+    "rating": 5,
+    "review": "No complaints. Would book again",
+    "review_date": "2026-05-18"
+  },
+  {
+    "name": "Erin Wallace",
+    "rating": 5,
+    "review": "Such a relief coming home to an empty sink and a clean kitchen after a long week. Thank you!!",
+    "review_date": "2025-09-07"
+  },
+  {
+    "name": "Thomas Nguyen",
+    "rating": 5,
+    "review": null,
+    "review_date": "2026-08-15"
+  },
+  {
+    "name": "Monica James",
+    "rating": 4,
+    "review": "Had to reschedule our first appointment but the second one went smoothly. Floors came out really nice.",
+    "review_date": "2026-09-18"
+  },
+  {
+    "name": "David Thompson",
+    "rating": 4,
+    "review": "Good cleaning for the price. A small area under the couch was missed but otherwise the house looked really nice.",
+    "review_date": "2026-11-11"
+  }
+]

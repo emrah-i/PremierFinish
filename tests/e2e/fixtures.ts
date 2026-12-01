@@ -12,11 +12,11 @@ export const customer = {
   description: 'Please tell me about availability for a residential cleaning.',
 };
 export const formattedPhone = '+1 (240) 555-0142';
-export const bookingButton = /Book a Cleaning|Send Booking Request/i;
-export const dialog = (page: Page) => page.getByRole('dialog', { name: /Book a Cleaning/i });
+export const bookingButton = /^Book a Cleaning$/i;
 export const service = (form: Locator) => form.getByLabel('Cleaning Service');
 export const message = (form: Locator) => form.getByLabel('Message', { exact: true });
-export const submitBooking = (form: Locator) => form.getByRole('button', { name: bookingButton });
+export const submitEstimate = (form: Locator) => form.getByRole('button', { name: 'Request an Estimate', exact: true });
+export const submitMessage = (form: Locator) => form.getByRole('button', { name: 'Send Message', exact: true });
 export const submission = (request: Request) => request.postDataJSON() as EstimateRequest;
 
 export function watchSubmissions(page: Page) {
@@ -48,7 +48,7 @@ export const test = base.extend<{ browserChecks: void }>({
         window.turnstile = {
           render(element, options) {
             if (options.sitekey !== 'synthetic-browser-key' ||
-                !['booking', 'booking_request', 'estimate'].includes(options.action)) {
+                !['booking', 'booking_request', 'estimate', 'first-clean-offer'].includes(options.action)) {
               throw new Error('Unexpected Turnstile configuration');
             }
             const id = String(++sequence);

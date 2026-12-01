@@ -2,25 +2,36 @@
   "businessName": "Premier Finish Cleaning",
   "legalName": "EGS Cleaning LLC",
   "url": "https://premierfinishcleaning.com",
-  "googleRating": null,
+  "tagline": "A Home Refreshed, A Life Less Stressed",
+  "bookingKoala": {
+    "embedUrl": "",
+    "bookingUrl": "",
+    "customerLoginUrl": ""
+  },
+  "reviews": {
+    "googleUrl": "https://www.google.com/",
+    "facebookUrl": "https://www.facebook.com/",
+    "yelpUrl": "https://www.yelp.com/"
+  },
   "email": "support@premierfinishcleaning.com",
-  "phone": "(240) 555-0142",
-  "phonePlaceholder": true,
+  "phone": "",
+  "phonePlaceholder": false,
   "address": "Montgomery County, MD",
   "businessHours": {
-    "Monday-Saturday": "9 AM-7 PM"
+    "Monday-Saturday": "9 AM-6 PM"
   },
   "businessHoursTimeZone": "Eastern Time",
-  "coverageProvisional": true,
+  "coverageProvisional": false,
   "turnstileSiteKey": "",
   "serviceAreas": [
     {
-      "name": "Montgomery County, Maryland",
+      "name": "Montgomery County, MD",
       "shortName": "Montgomery County, MD",
       "services": [
         "standard",
         "deep",
         "recurring",
+        "vacation-rental",
         "move",
         "specialty"
       ],

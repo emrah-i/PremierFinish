@@ -1,3 +1,6 @@
+import { createSignal, onCleanup } from 'solid-js';
+import { site } from '../../shared/content';
+
 type TurnstileApi = {
   render: (element: HTMLElement, options: {
     sitekey: string;
@@ -35,5 +38,50 @@ export function loadTurnstile() {
     document.head.appendChild(script);
   });
   return loading;
+}
+
+export function createTurnstile(action: string, container: () => HTMLElement) {
+  const [token, setToken] = createSignal('');
+  const [error, setError] = createSignal(false);
+  let removeWidget: (() => void) | undefined;
+  let version = 0;
+  let started = false;
+
+  function clear() {
+    version++;
+    started = false;
+    removeWidget?.();
+    removeWidget = undefined;
+    setToken('');
+    setError(false);
+  }
+
+  async function retry() {
+    clear();
+    if (!site.turnstileSiteKey) return;
+    started = true;
+    const current = version;
+    try {
+      const api = await loadTurnstile();
+      if (current !== version) return;
+      const widget = api.render(container(), {
+        sitekey: site.turnstileSiteKey,
+        action,
+        callback: value => { if (current === version) setToken(value); },
+        'error-callback': () => { if (current === version) { setToken(''); setError(true); } },
+        'expired-callback': () => { if (current === version) setToken(''); },
+      });
+      removeWidget = () => api.remove(widget);
+    } catch {
+      if (current === version) setError(true);
+    }
+  }
+
+  function start() {
+    if (site.turnstileSiteKey && !started) void retry();
+  }
+
+  onCleanup(clear);
+  return { clear, error, retry, start, token };
 }
 

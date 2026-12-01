@@ -3,8 +3,10 @@ import App from './App';
 import { preview, site } from './shared/content';
 import { pages } from './shared/pages';
 import { findServiceRoute } from './shared/service-routes';
+import { bookingKoala, bookingPath, myBookingsPath } from './shared/booking';
 
 export { pages };
+export const bookingEmbedOrigin = bookingKoala.embedOrigin;
 
 export function renderPage(path: keyof typeof pages) {
   const [title, description] = pages[path];
@@ -17,7 +19,7 @@ export function renderPage(path: keyof typeof pages) {
     url: site.url,
     email: site.email || undefined,
     telephone: site.phone || undefined,
-    areaServed: 'Montgomery County, Maryland',
+    areaServed: 'Montgomery County, MD',
   } : undefined;
   return {
     html: renderToString(() => <App path={path} />),
@@ -25,7 +27,7 @@ export function renderPage(path: keyof typeof pages) {
     title,
     description,
     canonical,
-    noindex: preview || path === '/404',
+    noindex: preview || path === '/404' || path === myBookingsPath || (path === bookingPath && !bookingKoala.bookingUrl),
     image: site.url ? new URL(`/images/${findServiceRoute(path)?.photo.id ?? 'standard-cleaning'}.webp`, site.url).href : '',
     organization,
   };

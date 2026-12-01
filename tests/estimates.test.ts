@@ -30,7 +30,7 @@ describe('booking request intake', () => {
     });
   });
 
-  it.each(['standard', 'deep', 'recurring', 'move', 'specialty'])(
+  it.each(['standard', 'deep', 'recurring', 'vacation-rental', 'move', 'specialty'])(
     'accepts the published %s cleaning category',
     category => {
       expect(validateEstimate({ ...request, category })).toMatchObject({

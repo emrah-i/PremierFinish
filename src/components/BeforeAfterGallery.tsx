@@ -1,34 +1,38 @@
-import { Show } from 'solid-js';
-import { displayedCategories } from '../shared/content';
-import type { ServiceRoute } from '../shared/service-routes';
-import LoopingMediaCarousel, { serviceCarouselImageSizes } from './LoopingMediaCarousel';
-import { Photo } from './Photo';
+import LoopingMediaCarousel from './LoopingMediaCarousel';
 import SectionHeading from './SectionHeading';
 import './before-after-gallery.css';
 
-const photos = displayedCategories.map(item => ({
-  id: item.id,
-  title: item.name,
-  src: `/images/${item.photo.id}.webp`,
-  alt: item.photo.alt,
-  image: item.photo,
-}));
+const photos = [
+  { title: 'Bathroom', src: '/images/gallery-bathroom-1.webp', alt: 'Bright bathroom with a double vanity and glass shower', width: 680, height: 510 },
+  { title: 'Bedroom', src: '/images/gallery-bedroom-1.webp', alt: 'Spacious bedroom with a wood bed and sitting area', width: 408, height: 510 },
+  { title: 'Kitchen', src: '/images/gallery-kitchen-1.webp', alt: 'White kitchen with an island, farmhouse sink, and stainless steel appliances', width: 608, height: 510 },
+  { title: 'Living Area', src: '/images/gallery-living-1.webp', alt: 'Narrow living area with a sofa, rug, and sunny glass door', width: 382, height: 510 },
+  { title: 'Move-In/Out', src: '/images/gallery-move-in-out-1.webp', alt: 'Empty living area with a fireplace, ceiling fan, and clean floors', width: 680, height: 383 },
+  { title: 'Bathroom', src: '/images/gallery-bathroom-2.webp', alt: 'Modern bathroom with a white vanity, toilet, and glass shower', width: 608, height: 510 },
+  { title: 'Bedroom', src: '/images/gallery-bedroom-2.webp', alt: 'Gray bedroom with a neatly made bed and dark window shades', width: 382, height: 510 },
+  { title: 'Kitchen', src: '/images/gallery-kitchen-2.webp', alt: 'Bright white kitchen with a long island and pendant lights', width: 408, height: 510 },
+  { title: 'Living Area', src: '/images/gallery-living-2.webp', alt: 'Carpeted living area with dark sofas and a bright window', width: 382, height: 510 },
+  { title: 'Move-In/Out', src: '/images/gallery-move-in-out-2.webp', alt: 'Empty living area with wood floors, a ceiling fan, and tall windows', width: 382, height: 510 },
+  { title: 'Bathroom', src: '/images/gallery-bathroom-3.webp', alt: 'Large bathroom with a wood vanity, long mirror, and glass shower', width: 608, height: 510 },
+  { title: 'Bedroom', src: '/images/gallery-bedroom-3.webp', alt: 'Inviting bedroom with a wood bed, wall art, and gray curtains', width: 382, height: 510 },
+  { title: 'Kitchen', src: '/images/gallery-kitchen-3.webp', alt: 'White kitchen with wood floors, stone counters, and built-in ovens', width: 680, height: 510 },
+  { title: 'Living Area', src: '/images/gallery-living-3.webp', alt: 'Open living area with a sectional sofa and a large light rug', width: 680, height: 510 },
+  { title: 'Move-In/Out', src: '/images/gallery-move-in-out-3.webp', alt: 'Empty carpeted room with wide windows and clean walls', width: 382, height: 510 },
+  { title: 'Bedroom', src: '/images/gallery-bedroom-4.webp', alt: 'Bedroom with a black bunk bed and a sunlit window', width: 382, height: 510 },
+  { title: 'Kitchen', src: '/images/gallery-kitchen-4.webp', alt: 'White kitchen with stone counters, an island, and gray flooring', width: 680, height: 510 },
+  { title: 'Living Area', src: '/images/gallery-living-4.webp', alt: 'Living area with wood floors, a sectional sofa, and entertainment center', width: 382, height: 510 },
+  { title: 'Bedroom', src: '/images/gallery-bedroom-5.webp', alt: 'Neutral bedroom with a dark bed, bench, rug, and wall mirror', width: 382, height: 510 },
+  { title: 'Bedroom', src: '/images/gallery-bedroom-6.webp', alt: 'Bright bedroom with a light bed, pink chair, and ceiling fan', width: 382, height: 510 },
+] as const;
 
-export default function BeforeAfterGallery(props: { service?: ServiceRoute['id']; placement?: 'estimate' }) {
-  const inEstimate = !props.service || props.placement === 'estimate';
-  const items = props.service ? photos.filter(photo => photo.id === props.service) : photos;
-
-  return <div id={inEstimate ? 'cleaning-in-focus' : undefined} class={inEstimate ? 'remodel-gallery' : undefined}
-    role={inEstimate ? 'group' : undefined} aria-labelledby={inEstimate ? 'remodel-gallery-title' : undefined}>
-    <Show when={inEstimate}>
-      <SectionHeading id="remodel-gallery-title" title="Cleaning in Focus"
-        description="Illustrative scenes show the kinds of residential spaces and detail work each service can address."
-        class="remodel-gallery-heading" />
-    </Show>
-    <LoopingMediaCarousel variant="services" label={props.service ? `${items[0]?.title ?? 'Cleaning'} illustration` : 'Residential cleaning services'}
-      items={items}
-      renderImage={photo => <Photo image={photo.image}
-        sizes={inEstimate ? '(max-width: 900px) 92vw, 45vw' : serviceCarouselImageSizes}
-        class="rounded" draggable={false} />} />
+export default function BeforeAfterGallery() {
+  return <div id="why-homeowners-return" class="cleaning-gallery"
+    role="group" aria-labelledby="cleaning-gallery-title">
+    <SectionHeading id="cleaning-gallery-title" title="Why Homeowners Keep Returning"
+      class="cleaning-gallery-heading" />
+    <LoopingMediaCarousel variant="services" label="Residential cleaning services photo gallery"
+      items={photos}
+      renderImage={photo => <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height}
+        class="rounded" loading="lazy" decoding="async" draggable={false} />} />
   </div>;
 }

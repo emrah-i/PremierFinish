@@ -1,0 +1,41 @@
+{
+  "generator": "OpenAI built-in ImageGen",
+  "sharedConstraints": "Photorealistic editorial residential cleaning photography; unbranded navy uniforms; light-blue gloves; natural daylight; realistic working posture; no text, logo, watermark, branded products, customers, exaggerated mess, or false before-and-after claims.",
+  "assets": [
+    {
+      "id": "standard-cleaning",
+      "use": "Homepage hero",
+      "prompt": "Two professional residential cleaners working naturally in a bright modern kitchen, wide landscape composition with usable space for website copy."
+    },
+    {
+      "id": "standard-cleaning-detail",
+      "use": "Service standards section",
+      "prompt": "Professional cleaner carefully wiping a residential kitchen counter, natural close editorial composition."
+    },
+    {
+      "id": "deep-cleaning",
+      "use": "Deep Cleaning",
+      "prompt": "Professional cleaner detailing bathroom tile and grout in a bright realistic residential bathroom."
+    },
+    {
+      "id": "recurring-cleaning",
+      "use": "Recurring Cleaning",
+      "prompt": "Professional cleaner maintaining a calm, bright residential bedroom during a routine visit."
+    },
+    {
+      "id": "vacation-rental-cleaning",
+      "use": "Airbnb and Vacation Rental Cleaning",
+      "prompt": "Professional cleaner naturally wiping a bedside surface in a bright, furnished short-term vacation rental bedroom between guest stays, with a neatly made bed and realistic guest-ready presentation."
+    },
+    {
+      "id": "move-cleaning",
+      "use": "Move-In and Move-Out Cleaning",
+      "prompt": "Professional cleaner preparing the floor of an empty, sunlit residential home for a move."
+    },
+    {
+      "id": "specialty-cleaning",
+      "use": "Specialty Cleaning",
+      "prompt": "Professional cleaner carefully cleaning the interior of a residential oven, realistic and unbranded."
+    }
+  ]
+}

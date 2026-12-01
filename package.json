@@ -18,6 +18,7 @@
     "photos:prepare": "node scripts/prepare-photos.mjs"
   },
   "dependencies": {
+    "@fortawesome/free-regular-svg-icons": "7.3.1",
     "@fortawesome/free-solid-svg-icons": "7.3.1",
     "embla-carousel-auto-scroll": "8.6.0",
     "embla-carousel-solid": "8.6.0",
@@ -34,8 +35,7 @@
     "typescript": "5.9.3",
     "vite": "7.3.7",
     "vite-plugin-solid": "2.11.15",
-    "vitest": "3.2.7",
+    "vitest": "5.1.2",
     "wrangler": "4.157.0"
   }
 }
-

@@ -1,9 +1,15 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const preview = process.argv.includes('--preview');
 const build = new URL(preview && process.env.PREMIER_FINISH_BROWSER_TEST === '1' ? '../dist/browser-tests/' : '../dist/', import.meta.url);
-const { pages, renderPage } = await import(new URL('server/entry-server.js', build).href);
+const { pages, renderPage, bookingEmbedOrigin } = await import(new URL('server/entry-server.js', build).href);
 const output = new URL('client/', build);
 const template = await readFile(new URL('index.html', output), 'utf8');
+if (bookingEmbedOrigin) {
+  const policy = new URL('_headers', output);
+  const headers = await readFile(policy, 'utf8');
+  await writeFile(policy, headers.replace(/frame-src ([^;]+);/, (_, sources) =>
+    `frame-src ${[...new Set([...sources.split(' '), bookingEmbedOrigin])].join(' ')};`));
+}
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const sitemap = [];
 const analyticsToken = preview ? '' : process.env.PREMIER_FINISH_ANALYTICS_TOKEN?.trim();

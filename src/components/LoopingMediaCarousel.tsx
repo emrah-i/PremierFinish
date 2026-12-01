@@ -158,7 +158,7 @@ export default function LoopingMediaCarousel<T extends GalleryPhoto>(props: {
           <h2>{image().title}</h2>
           <button type="button" class="dialog-close rounded" autofocus aria-label="Close image" onClick={() => dialog.close()}><Icon name="close" /></button>
         </div>
-        <img class="rounded" src={image().src} alt={image().alt} />
+        <img class="rounded" src={image().src} alt={image().alt} decoding="async" />
       </div>}</Show>
     </dialog>
   </div>;

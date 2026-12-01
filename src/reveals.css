@@ -3,7 +3,6 @@
 
 [data-reveal-group]:not([data-reveal]):not([data-reveal-children]),
 [data-reveal-group][data-reveal-children]:not([data-reveal]) > *,
-.sticky-estimate:not([hidden]) [data-reveal-on-open],
 dialog[open][data-reveal-on-open] {
   animation: content-enter var(--animation-duration) ease-in-out;
 }

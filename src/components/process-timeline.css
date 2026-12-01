@@ -21,7 +21,7 @@
   margin-inline: auto;
   border: 0;
   border-radius: 50%;
-  background: var(--color-orange);
+  background: var(--color-brand-blue);
   color: white;
   font-size: 1.25rem;
   font-weight: 700;
@@ -32,7 +32,7 @@
 
 .process-step-number[aria-current="step"] {
   transform: scale(1.1);
-  box-shadow: 0 0 12px 3px color-mix(in srgb, var(--color-orange) 35%, transparent);
+  box-shadow: 0 0 12px 3px color-mix(in srgb, var(--color-brand-blue) 35%, transparent);
 }
 
 .process-step:not(:last-child)::before,
@@ -44,12 +44,12 @@
   width: calc(100% + var(--step-gap));
   height: 4px;
   background: radial-gradient(circle, currentColor 1.5px, transparent 2px) left center / 10px 4px repeat-x;
-  color: color-mix(in srgb, var(--color-orange) 38%, white);
+  color: var(--color-brand-blue);
   pointer-events: none;
 }
 
 .process-step:not(:last-child)::after {
-  background: var(--color-orange);
+  background: var(--color-brand-blue);
   clip-path: inset(0 100% 0 0);
   transition: clip-path var(--step-transition-duration) ease-in-out;
 }

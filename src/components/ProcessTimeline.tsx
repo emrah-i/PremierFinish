@@ -3,9 +3,10 @@ import SectionHeading from './SectionHeading';
 import './process-timeline.css';
 
 const steps = [
-  { title: 'Send Your Request', description: 'Choose a cleaning service and share your contact information and home ZIP code.' },
-  { title: 'Review and Confirm', description: 'We’ll follow up to confirm the scope, quote, availability, and any access details. Your visit is not booked until those details are confirmed.' },
-  { title: 'Welcome a Premier Finish', description: 'The cleaning follows the agreed priorities so the home feels refreshed, comfortable, and ready for what comes next.' },
+  { title: 'Choose Your Service', description: 'Find the cleaning that fits your home. Request an estimate if you’d like to discuss the details first.' },
+  { title: 'Book Your Service', description: 'Use “Book a Cleaning” to check availability and confirm your appointment.' },
+  { title: 'Leave the Cleaning to Us', description: 'Sit back while our dedicated cleaning professionals transform your space with care, precision, and attention to detail.' },
+  { title: 'Relax and Enjoy', description: 'Experience the comfort of a spotless home, the freedom of more free time, and the joy of less stress.' },
 ];
 
 export default function ProcessTimeline() {
@@ -51,7 +52,7 @@ export default function ProcessTimeline() {
 
   return <section id="process" class="process" aria-labelledby="process-title">
     <div class="section shell">
-      <SectionHeading id="process-title" title="From Request to Refresh"
+      <SectionHeading id="process-title" title="From Booking to Refresh"
         description="A simple process keeps expectations clear before cleaning day." />
       <ol ref={timeline} class="process-grid" role="list" data-reveal-group="">
         <For each={steps}>{(step, index) => <li class="process-step" classList={{ 'process-step-complete': index() < active() }}>

@@ -1,4 +1,4 @@
-import { disclosureVersion, displayedCategories, marketingConsentVersion } from './content';
+import { contactDisclosureVersion, disclosureVersion, displayedCategories, marketingConsentVersion } from './content';
 
 export const estimateSources = ['header', 'hero', 'services', 'banner', 'sticky', 'inline', 'footer', 'contact'] as const;
 export type EstimateSource = typeof estimateSources[number];
@@ -15,11 +15,12 @@ export const descriptionLimit = 2000;
 export const zipPlaceholder = '20852';
 export const previousDisclosureVersion = 'intake-v2';
 export const reviewDisclosureVersion = 'intake-v3';
+export const legacyBookingDisclosureVersion = 'booking-intake-v1';
 export type EstimateRequest = EstimateFields & {
   key: string;
   source: EstimateSource;
   formId: typeof estimateFormIds[keyof typeof estimateFormIds] | 'legacy-estimate-form';
-  disclosureVersion: typeof disclosureVersion | typeof previousDisclosureVersion | typeof reviewDisclosureVersion;
+  disclosureVersion: typeof contactDisclosureVersion | typeof disclosureVersion | typeof previousDisclosureVersion | typeof reviewDisclosureVersion | typeof legacyBookingDisclosureVersion;
   marketingConsentVersion?: typeof marketingConsentVersion;
   marketingConsentedAt?: string;
   token?: string;
@@ -32,6 +33,7 @@ const fields = new Set([...fieldNames, 'key', 'source', 'formId', 'disclosureVer
 const categories = new Set(['other', 'unsure', ...displayedCategories.map(category => category.id)]);
 const sources = new Set<string>(estimateSources);
 const uuid = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
+export const isRequestKey = (key: string) => uuid.test(key);
 const control = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
 const emailAddress = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 
@@ -71,19 +73,21 @@ export function validateFields(input: EstimateFields, contact = false): FieldErr
 type Validation = { ok: true; data: EstimateRequest } | { ok: false; message: string; fields?: FieldErrors };
 
 export function validateEstimate(value: unknown): Validation {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, message: 'Send a valid booking request.' };
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, message: 'Send a valid estimate request.' };
   const input = value as Record<string, unknown>;
   if (Object.entries(input).some(([key, item]) => !fields.has(key) || typeof item !== 'string')) {
-    return { ok: false, message: 'Send a valid booking request.' };
+    return { ok: false, message: 'Send a valid estimate request.' };
   }
   const data = normalizeFields(input);
   const version = input.disclosureVersion;
-  if ((version !== disclosureVersion && version !== previousDisclosureVersion && version !== reviewDisclosureVersion) || !uuid.test(clean(input.key)) || typeof input.source !== 'string' || !sources.has(input.source)) {
+  const inlineVersion = version === disclosureVersion || version === legacyBookingDisclosureVersion;
+  const contact = input.source === 'contact' && input.formId === estimateFormIds.contact && (inlineVersion || version === contactDisclosureVersion);
+  if ((!inlineVersion && version !== previousDisclosureVersion && version !== reviewDisclosureVersion && !(contact && version === contactDisclosureVersion)) ||
+      !isRequestKey(clean(input.key)) || typeof input.source !== 'string' || !sources.has(input.source)) {
     return { ok: false, message: 'Refresh the page before trying again.' };
   }
   const source = input.source as EstimateSource;
-  const contact = source === 'contact' && input.formId === estimateFormIds.contact && version === disclosureVersion;
-  const directForm = version === disclosureVersion && (
+  const directForm = inlineVersion && (
     (input.formId === estimateFormIds.hero && (source === 'hero' || source === 'services')) ||
     (input.formId === estimateFormIds.sticky && source === 'sticky')
   );
@@ -99,7 +103,7 @@ export function validateEstimate(value: unknown): Validation {
   if (Object.keys(errors).length) return { ok: false, message: 'Check the highlighted fields.', fields: errors };
   const consent = input.marketingConsentVersion;
   if (consent !== undefined && (consent !== marketingConsentVersion ||
-      (version !== disclosureVersion && (version !== reviewDisclosureVersion || source !== 'hero')))) {
+      (!inlineVersion && (version !== reviewDisclosureVersion || source !== 'hero')))) {
     return { ok: false, message: 'Refresh the page before trying again.' };
   }
   const consentedAt = typeof input.marketingConsentedAt === 'string' ? input.marketingConsentedAt : undefined;

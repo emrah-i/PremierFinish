@@ -2,10 +2,10 @@ import { expect } from '@playwright/test';
 import {
   bookingApi,
   customer,
-  dialog,
   fillRequest,
   service,
-  submitBooking,
+  submitEstimate,
+  submitMessage,
   submitToPreview,
   test,
   watchSubmissions,
@@ -32,7 +32,7 @@ test('maps server errors and keeps a stable request reference across temporary f
 
   await page.goto('/contact');
   const form = page.locator('#contact-form');
-  const button = submitBooking(form);
+  const button = submitMessage(form);
   await fillRequest(form, {}, true);
 
   await button.click();
@@ -68,7 +68,7 @@ test('recovers from verification load failure, expiry, and server rejection', as
 
   await page.goto('/contact');
   const form = page.locator('#contact-form');
-  const button = submitBooking(form);
+  const button = submitMessage(form);
   await fillRequest(form, {}, true);
 
   const retry = form.getByRole('button', { name: 'Retry verification' });
@@ -116,7 +116,7 @@ test('shares draft contact details across pages and clears only submitted servic
     'Please call about a bi-weekly cleaning plan.'
   );
 
-  await submitToPreview(page, submitBooking(contact));
+  await submitToPreview(page, submitMessage(contact));
   await page.reload();
   await expect(contact.getByLabel('Full Name')).toHaveValue(customer.name);
   await expect(contact.getByLabel('Email Address')).toHaveValue(customer.email);
@@ -125,7 +125,7 @@ test('shares draft contact details across pages and clears only submitted servic
   await second.close();
 });
 
-test('prevents duplicate sends while a modal request is pending', async ({ page, isMobile }) => {
+test('prevents duplicate sends while an in-page estimate is pending', async ({ page }) => {
   const posts = watchSubmissions(page);
   let release!: () => void;
   const pending = new Promise<void>(resolve => { release = resolve; });
@@ -135,21 +135,15 @@ test('prevents duplicate sends while a modal request is pending', async ({ page,
   });
 
   await page.goto('/');
-  const trigger = isMobile
-    ? page.getByRole('main').getByRole('link', { name: /Book a Cleaning/i }).first()
-    : page.getByRole('banner').getByRole('link', { name: /Book a Cleaning/i });
-  await trigger.click();
-  const quote = dialog(page);
-  await fillRequest(quote);
+  const form = page.locator('#bottom-estimate-form');
+  await fillRequest(form);
   try {
-    await submitBooking(quote).click();
-    await expect(quote.getByRole('button', { name: 'Sending…' })).toBeDisabled();
-    await quote.getByRole('form').evaluate((form: HTMLFormElement) =>
-      form.requestSubmit()
-    );
+    await submitEstimate(form).click();
+    await expect(form.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    await form.evaluate((element: HTMLFormElement) => element.requestSubmit());
     expect(posts).toHaveLength(1);
     release();
-    await expect(quote.getByRole('status')).toBeVisible();
+    await expect(page.getByRole('status')).toBeVisible();
     expect(posts).toHaveLength(1);
   } finally {
     release();

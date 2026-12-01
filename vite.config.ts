@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 const siteConfigPath = normalizePath(fileURLToPath(new URL('./src/content/site.json', import.meta.url)));
 
-export default defineConfig(({ command, isPreview, isSsrBuild, mode }) => {
+export default defineConfig(({ command, isSsrBuild, mode }) => {
   const browserTest = command === 'build' && mode === 'local-preview' && process.env.PREMIER_FINISH_BROWSER_TEST === '1';
   const buildRoot = browserTest ? 'dist/browser-tests' : 'dist';
   return {
@@ -17,12 +17,6 @@ export default defineConfig(({ command, isPreview, isSsrBuild, mode }) => {
         return JSON.stringify({ ...JSON.parse(source), turnstileSiteKey: 'synthetic-browser-key' });
       },
     }],
-    resolve: {
-      alias: command === 'serve' && !isPreview ? [{
-        find: /^@fortawesome\/free-solid-svg-icons$/,
-        replacement: fileURLToPath(new URL('./src/components/solid-icons.dev.ts', import.meta.url)),
-      }] : [],
-    },
     build: { outDir: `${buildRoot}/${isSsrBuild ? 'server' : 'client'}`, target: 'es2022', manifest: !isSsrBuild },
     server: {
       proxy: {

@@ -4,11 +4,13 @@ import SectionHeading from './SectionHeading';
 import './why-choose-us.css';
 
 const standards = [
-  { title: 'Clear Communication', description: 'We review the requested service, priorities, quote, and availability before a visit is confirmed.' },
-  { title: 'Careful Attention', description: 'The agreed rooms and surfaces guide the visit, with extra detail work identified before scheduling.' },
-  { title: 'Respect for Your Home', description: 'Every request starts with the practical details that help a cleaning visit fit the household.' },
-  { title: 'A Consistent Plan', description: 'Recurring service keeps the core checklist clear while leaving room to discuss changing priorities.' },
-];
+  { title: 'Exceptional Cleaning Quality', description: 'We deliver high-quality residential cleaning services with meticulous attention to detail, leaving your home fresh, spotless, and inviting.' },
+  { title: 'Thorough & Detailed Cleaning', description: 'From kitchens and bathrooms to bedrooms and living areas, our house cleaning services focus on removing dirt, dust, and buildup throughout your home.' },
+  { title: 'Safe & Responsible Cleaning', description: 'We use effective cleaning products and responsible cleaning methods while respecting your household, belongings, and surfaces.' },
+  { title: 'Reliable & Consistent Service', description: 'Our professional house cleaning services prioritize punctuality, dependability, and consistent results with every scheduled cleaning.' },
+  { title: 'Customized Home Cleaning', description: 'We tailor our residential cleaning services to your household’s unique needs, whether you require routine housekeeping, deep cleaning, or one-time cleaning services.' },
+  { title: 'Customer Satisfaction', description: 'We are committed to providing exceptional home cleaning services through professional care, clear communication, and attention to your expectations.' },
+] as const;
 
 const detailPhoto = {
   id: 'standard-cleaning-detail',
@@ -20,12 +22,13 @@ export default function WhyChooseUs() {
     <div class="shell standards-layout">
       <div class="standards-visual">
         <Photo image={detailPhoto} sizes="(max-width: 800px) 92vw, 44vw" class="rounded" />
-        <span class="sparkle sparkle-one" aria-hidden="true">✦</span>
-        <span class="sparkle sparkle-two" aria-hidden="true">✦</span>
+        <span class="sparkle sparkle-one" aria-hidden="true" />
+        <span class="sparkle sparkle-two" aria-hidden="true" />
+        <span class="sparkle sparkle-three" aria-hidden="true" />
+        <span class="sparkle sparkle-four" aria-hidden="true" />
       </div>
       <div>
-        <SectionHeading id="why-title" title="The Premier Finish Standard"
-          description="A polished result starts with an agreed plan and straightforward follow-through." />
+        <SectionHeading id="why-title" title="Our Professional Cleaning Standards" />
         <div class="standards-grid" data-reveal-group="" data-reveal-children="">
           <For each={standards}>{standard => <article class="standard-card rounded">
             <h3>{standard.title}</h3>

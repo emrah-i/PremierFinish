@@ -3,6 +3,7 @@ import type { Env } from '../src/server/env';
 import { app } from '../src/server/index';
 import { disclosureVersion } from '../src/shared/content';
 import { estimateFormIds } from '../src/shared/estimates';
+import { firstCleanOfferAction, firstCleanOfferPath } from '../src/shared/first-clean-offer';
 
 vi.mock('../src/content/site.json', async importOriginal => {
   const { default: site } = await importOriginal<{ default: typeof import('../src/content/site.json') }>();
@@ -12,9 +13,10 @@ vi.mock('../src/content/site.json', async importOriginal => {
       url: 'https://premier.example.invalid',
       coverageProvisional: false,
       turnstileSiteKey: 'synthetic-public-key',
+      bookingKoala: { ...site.bookingKoala, bookingUrl: 'https://booking.example.invalid/book' },
       serviceAreas: [{
         name: 'Montgomery County, MD',
-        services: ['standard', 'deep', 'recurring', 'move', 'specialty'],
+        services: ['standard', 'deep', 'recurring', 'vacation-rental', 'move', 'specialty'],
       }],
     },
   };
@@ -23,6 +25,8 @@ vi.mock('../src/content/site.json', async importOriginal => {
 const origin = 'https://premier.example.invalid';
 const verification = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const resend = 'https://api.resend.com/emails/batch';
+const resendOffer = 'https://api.resend.com/emails';
+const offerCoupon = 'FIRST10-TEST';
 const booking = {
   name: 'Test Customer',
   email: 'customer@example.invalid',
@@ -64,6 +68,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
     if (url === verification) return turnstile(url, init);
     if (url === resend) return email(url, init);
+    if (url === resendOffer) return email(url, init);
     throw new Error(`Unexpected provider URL: ${url}`);
   });
 });
@@ -73,8 +78,9 @@ function submit(
   body: unknown = booking,
   headers: Record<string, string> = {},
   bindings: Env = env,
+  path = '/api/booking-requests',
 ) {
-  return app.request(`${origin}/api/booking-requests`, {
+  return app.request(`${origin}${path}`, {
     method: 'POST',
     headers: {
       Origin: origin,
@@ -86,7 +92,55 @@ function submit(
   }, bindings);
 }
 
-it.each([
+const offerRequest = {
+  name: booking.name,
+  email: booking.email,
+  phone: booking.phone,
+  zip: '01234',
+  category: booking.category,
+  key: booking.key,
+  token: booking.token,
+};
+const offerEnv = { ...env, FIRST_CLEAN_COUPON_CODE: offerCoupon };
+
+it('emails a first-clean code only to the claimant and retries with the same Resend key', async () => {
+  turnstile.mockImplementation(async () => Response.json({ ...verified, action: firstCleanOfferAction }));
+  email.mockResolvedValueOnce(Response.json({ message: 'Service unavailable' }, { status: 503 }));
+  email.mockResolvedValueOnce(Response.json({ id: 'offer-email' }));
+
+  const failed = await submit(offerRequest, {}, offerEnv, firstCleanOfferPath);
+  expect(failed.status).toBe(503);
+  const retried = await submit({ ...offerRequest, token: 'fresh-token' }, {}, offerEnv, firstCleanOfferPath);
+  expect(retried.status).toBe(202);
+  expect(await retried.json()).toEqual({ accepted: true, preview: false });
+  expect(limit).toHaveBeenCalledWith({ key: 'first-clean-offer:192.0.2.1' });
+  const [[url, first], [, second]] = email.mock.calls;
+  expect(url).toBe(resendOffer);
+  expect(new Headers(first?.headers).get('Idempotency-Key')).toContain(offerRequest.key);
+  expect(second?.headers).toEqual(first?.headers);
+  expect(second?.body).toBe(first?.body);
+  const payload = JSON.parse(String(first?.body));
+  expect(payload.to).toEqual([offerRequest.email]);
+  expect(payload.subject).toContain('10% off');
+  expect(payload.text).toContain(offerCoupon);
+  expect(payload.text).toContain('10% off');
+  expect(payload.text).toContain('https://booking.example.invalid/book');
+  expect(payload.text).not.toContain(offerRequest.token);
+});
+
+it('stops the first-clean offer for invalid input, wrong verification, and an unconfigured coupon', async () => {
+  expect((await submit({ ...offerRequest, zip: '12' }, {}, offerEnv, firstCleanOfferPath)).status).toBe(400);
+  expect((await submit({ ...offerRequest, phone: '' }, {}, offerEnv, firstCleanOfferPath)).status).toBe(400);
+  expect((await submit({ ...offerRequest, phone: 'wrong' }, {}, offerEnv, firstCleanOfferPath)).status).toBe(400);
+  expect((await submit({ ...offerRequest, category: '' }, {}, offerEnv, firstCleanOfferPath)).status).toBe(400);
+  expect((await submit({ ...offerRequest, category: 'commercial' }, {}, offerEnv, firstCleanOfferPath)).status).toBe(400);
+  expect((await submit(offerRequest, {}, env, firstCleanOfferPath)).status).toBe(503);
+  expect(turnstile).not.toHaveBeenCalled();
+  expect((await submit(offerRequest, {}, offerEnv, firstCleanOfferPath)).status).toBe(403);
+  expect(email).not.toHaveBeenCalled();
+});
+
+it.each<{ label: string; status: number; body: unknown; headers?: Record<string, string> }>([
   { label: 'missing origin', status: 403, body: booking, headers: { Origin: '' } },
   { label: 'foreign origin', status: 403, body: booking, headers: { Origin: 'https://elsewhere.example.invalid' } },
   { label: 'non-JSON body', status: 415, body: booking, headers: { 'Content-Type': 'text/plain' } },
@@ -170,7 +224,7 @@ it.each(['20850', '20901', '90210', '01234'])(
   },
 );
 
-it.each(['standard', 'deep', 'recurring', 'move', 'specialty'])(
+it.each(['standard', 'deep', 'recurring', 'vacation-rental', 'move', 'specialty'])(
   'accepts the %s cleaning service',
   async category => {
     const response = await submit({ ...booking, category });

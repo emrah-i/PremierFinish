@@ -10,7 +10,7 @@ if (!inputDirectory) {
 
 const outputDirectory = resolve('public/images');
 await mkdir(outputDirectory, { recursive: true });
-for (const name of ['kitchen', 'bathroom', 'basement', 'stair']) {
+for (const name of ['standard-cleaning', 'deep-cleaning', 'recurring-cleaning', 'vacation-rental-cleaning', 'move-cleaning', 'specialty-cleaning']) {
   const source = join(resolve(inputDirectory), `${name}.jpg`);
   for (const [width, quality, suffix] of [[768, 88, ''], [480, 83, '-480']]) {
     const height = width * 2 / 3;

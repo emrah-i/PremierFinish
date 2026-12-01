@@ -9,7 +9,7 @@ export default function EstimateSection(props: ParentProps<{ category?: ServiceR
       <div class="estimate-section-copy">{props.children}</div>
       <div class="estimate-form-panel rounded">
         <SectionHeading id="estimate-section-title" title="Ready for a More Comfortable Home?"
-          description="Tell us what you need. We’ll follow up to confirm the cleaning scope, quote, and availability." />
+          description="Tell us what you need and we’ll follow up with an estimate for your home." />
         <div data-reveal-group=""><BottomEstimateForm category={props.category} /></div>
       </div>
     </div>
