@@ -33,13 +33,18 @@ export default function Home(props: { location?: string } = {}) {
 
     <section id="services" class="home-services" aria-labelledby="services-title">
       <div class="section shell">
-        <SectionHeading id="services-title" title={<>Cleaning for <span class="natural-underline">the way you live</span></>}
+        <SectionHeading id="services-title" title={<>Cleaning for <span class="natural-underline">the Way You Live</span></>}
           description="Choose the level of care that fits your home today." />
         <div class="service-grid">
           <For each={displayedCategories}>{item => <article id={item.id} class="service-card rounded" data-reveal-group="">
             <Photo image={item.photo} sizes="(max-width: 800px) 92vw, 31vw" />
             <div class="service-body">
               <h3>{item.name}</h3>
+              <Show when={item.prices.length > 0}>
+                <ul class="service-prices" aria-label={`${item.name} prices`}>
+                  <For each={item.prices}>{price => <li><span>{price.label}</span><strong>{price.amount}</strong></li>}</For>
+                </ul>
+              </Show>
               <p>{item.description}</p>
               <div class="service-actions">
                 <BookingLink>
@@ -55,6 +60,7 @@ export default function Home(props: { location?: string } = {}) {
             </div>
           </article>}</For>
         </div>
+        <p class="service-pricing-note">Starting prices; final pricing depends on home size, condition, and scope.</p>
       </div>
     </section>
 

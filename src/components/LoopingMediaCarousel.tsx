@@ -1,6 +1,7 @@
 import AutoScroll from 'embla-carousel-auto-scroll';
 import createEmblaCarousel from 'embla-carousel-solid';
 import { createEffect, createSignal, For, onCleanup, onMount, Show, type JSX } from 'solid-js';
+import { cancelModal, closeModal } from '../lib/modal';
 import { Icon } from './Icon';
 import './media-carousel.css';
 
@@ -149,14 +150,14 @@ export default function LoopingMediaCarousel<T extends GalleryPhoto>(props: {
         }}</For>
       </div>
     </div>
-    <dialog ref={dialog} class="gallery-image-dialog rounded" aria-label={photo()?.title} onClose={() => {
+    <dialog ref={dialog} class="gallery-image-dialog rounded" aria-label={photo()?.title} onCancel={cancelModal} onClose={() => {
       opener?.focus({ preventScroll: true });
       setPhoto(undefined);
-    }} onClick={event => { if (event.target === dialog) dialog.close(); }}>
+    }} onClick={event => { if (event.target === dialog) closeModal(dialog); }}>
       <Show when={photo()}>{image => <div class="gallery-image-content">
         <div class="dialog-head">
           <h2>{image().title}</h2>
-          <button type="button" class="dialog-close rounded" autofocus aria-label="Close image" onClick={() => dialog.close()}><Icon name="close" /></button>
+          <button type="button" class="dialog-close rounded" autofocus aria-label="Close image" onClick={() => closeModal(dialog)}><Icon name="close" /></button>
         </div>
         <img class="rounded" src={image().src} alt={image().alt} decoding="async" />
       </div>}</Show>

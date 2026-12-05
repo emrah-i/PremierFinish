@@ -34,9 +34,17 @@
 .standard-card h3 { color: var(--color-charcoal); font-size: clamp(1.45rem, 2vw, 1.7rem); letter-spacing: -.025em; }
 .standard-card p { margin-top: 10px; color: var(--color-charcoal); }
 
+@media (min-width: 1201px) {
+  #why-title { font-size: clamp(2.1rem, 2.65vw, 2.8rem); white-space: nowrap; }
+}
+
 @media (max-width: 1200px) {
   .standards-layout { grid-template-columns: 1fr; }
   .standards-visual { display: none; }
+}
+
+@media (max-width: 899px) {
+  .standards-layout > .section-sparkle-top { right: calc(-1 * var(--page-gutter)); }
 }
 
 @media (max-width: 520px) {

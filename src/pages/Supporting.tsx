@@ -47,7 +47,7 @@ export function Legal(props: { type: 'privacy' | 'terms' }) {
 
       <h2>Website Content and Acceptable Use</h2>
       <p>You may browse the site and submit genuine inquiries for your own use. Website text, images, and branding are owned by {site.businessName} or used with permission. Do not impersonate others, submit false information, send spam, bypass security measures, or interfere with the site.</p>
-      <p><a class="static-underline" href="https://fontawesome.com/">Font Awesome Free</a> icons by Fonticons, Inc. are licensed under <a class="static-underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p><a class="inline-link font-bold" href="https://fontawesome.com/">Font Awesome Free</a> icons by Fonticons, Inc. are licensed under <a class="inline-link font-bold" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 
       <h2>Website Availability and Liability</h2>
       <p>Website content is general information. We do not warrant that the site will always be available or that all content will remain current. To the extent permitted by applicable law, {site.businessName} is not liable for indirect or consequential losses arising solely from use of this website. You retain all nonwaivable rights and remedies.</p>
@@ -82,7 +82,7 @@ export function Legal(props: { type: 'privacy' | 'terms' }) {
       <h2>Changes to This Policy</h2>
       <p>We may update this policy as our practices change. The current version will be posted here.</p>
     </Show>
-    <Show when={site.email}>{email => <><h2>Contact</h2><p>For questions, email <a class="static-underline" href={`mailto:${email()}`}>{email()}</a>.</p></>}</Show>
+    <Show when={site.email}>{email => <><h2>Contact</h2><p>For questions, email <a class="inline-link font-bold" href={`mailto:${email()}`}>{email()}</a>.</p></>}</Show>
   </main>;
 }
 

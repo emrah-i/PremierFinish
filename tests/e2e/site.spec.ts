@@ -8,6 +8,9 @@ const services = [
     heading: 'Standard Cleaning in Montgomery County, MD',
     path: '/services/standard-cleaning',
     audienceCount: 5,
+    prices: [['Standard Cleaning', '$179+']],
+    heroPrice: 'Starting at $179+.',
+    heroPriceNote: '',
   },
   {
     name: 'Deep Cleaning',
@@ -15,6 +18,9 @@ const services = [
     heading: 'Deep Cleaning in Montgomery County, MD',
     path: '/services/deep-cleaning',
     audienceCount: 5,
+    prices: [['Deep Cleaning', '$259+']],
+    heroPrice: 'Starting at $259+.',
+    heroPriceNote: '',
   },
   {
     name: 'Recurring Cleaning',
@@ -22,6 +28,9 @@ const services = [
     heading: 'Recurring Cleaning in Montgomery County, MD',
     path: '/services/recurring-cleaning',
     audienceCount: 5,
+    prices: [['Weekly / Biweekly / Monthly', '$149+–$169+']],
+    heroPrice: 'Starting at $149+. Pricing varies by frequency.',
+    heroPriceNote: 'Pricing varies by frequency.',
   },
   {
     name: 'Airbnb & Vacation Rental Cleaning',
@@ -29,6 +38,9 @@ const services = [
     heading: 'Airbnb & Vacation Rental Cleaning in Montgomery County, MD',
     path: '/services/airbnb-vacation-rental-cleaning',
     audienceCount: 4,
+    prices: [['Airbnb / Rental Turnover', '$169+']],
+    heroPrice: 'Starting at $169+.',
+    heroPriceNote: '',
   },
   {
     name: 'Move-In & Move-Out Cleaning',
@@ -36,6 +48,9 @@ const services = [
     heading: 'Move-In & Move-Out Cleaning in Montgomery County, MD',
     path: '/services/move-in-move-out-cleaning',
     audienceCount: 5,
+    prices: [['Move-In / Move-Out', '$289+ / $319+']],
+    heroPrice: 'Move-In starts at $289+; Move-Out starts at $319+.',
+    heroPriceNote: '',
   },
   {
     name: 'Specialty Cleaning',
@@ -43,6 +58,9 @@ const services = [
     heading: 'Specialty Cleaning in Montgomery County, MD',
     path: '/services/specialty-cleaning',
     audienceCount: 4,
+    prices: [],
+    heroPrice: '',
+    heroPriceNote: '',
   },
 ] as const;
 const navigationOrder = ['Home', 'Services', 'Service Areas', 'Book a Cleaning', 'My Bookings', 'About Us', 'Contact Us'];
@@ -102,6 +120,45 @@ test('preserves shared underline geometry, timing, states, and reduced motion', 
   await expect.poll(() => underline.evaluate(element =>
     Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
     .toBe(1000);
+});
+
+test('styles all links on both legal pages with the shared underline', async ({ page }) => {
+  const contactEmail = ['support@premierfinishcleaning.com', 'mailto:support@premierfinishcleaning.com'];
+  for (const path of ['/privacy', '/terms']) {
+    await page.goto(path);
+    const main = page.getByRole('main');
+    const links = path === '/privacy' ? [contactEmail] : [
+      ['Font Awesome Free', 'https://fontawesome.com/'],
+      ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+      contactEmail,
+    ];
+    await expect(main.getByRole('link')).toHaveCount(links.length);
+    for (const [name, href] of links) {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const link = main.getByRole('link', { name, exact: true });
+      const underline = () => link.evaluate(element => {
+        const style = getComputedStyle(element, '::after');
+        return { width: parseFloat(style.width), duration: style.transitionDuration };
+      });
+
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveCSS('font-weight', '700');
+      await expect(link).toHaveCSS('text-decoration-line', 'none');
+      expect(await underline()).toEqual({ width: 0, duration: '0.125s' });
+      await link.hover();
+      await expect.poll(async () => (await underline()).width).toBeGreaterThan(0);
+      await main.getByRole('heading', { name: 'Contact', exact: true }).hover();
+      await expect.poll(async () => (await underline()).width).toBe(0);
+
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.keyboard.press('Tab');
+      await link.focus();
+      await expect(link).toBeFocused();
+      await expect.poll(async () => (await underline()).width).toBeGreaterThan(0);
+      expect((await underline()).duration).toBe('0s');
+      await link.blur();
+    }
+  }
 });
 
 test('renders the complete prerendered route set with unique cleaning metadata', async ({ page, request }) => {
@@ -264,10 +321,16 @@ test('links each community to its own prerendered page and keeps My Bookings ava
 test('presents all six services from the homepage and preselects their pages', async ({ page, isMobile }) => {
   await page.goto('/');
   const section = page.getByRole('region', { name: /Cleaning for the way you live/i });
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Cleaning for the Way You Live');
   const learnMoreShadows: string[] = [];
   for (const item of services) {
     const card = section.getByRole('article').filter({ hasText: item.name });
     await expect(card).toBeVisible();
+    const pricing = card.getByRole('list', { name: `${item.name} prices` });
+    await expect(pricing).toHaveCount(item.prices.length > 0 ? 1 : 0);
+    if (item.prices.length > 0) {
+      await expect(pricing.locator('li')).toHaveText(item.prices.map(([label, amount]) => `${label}${amount}`));
+    }
     const learnMore = card.getByRole('link', { name: /Learn More/i });
     await expect(learnMore).toHaveAttribute('href', item.path);
     await expect(learnMore).toHaveCSS('background-color', 'rgb(255, 255, 255)');
@@ -278,6 +341,9 @@ test('presents all six services from the homepage and preselects their pages', a
     })).toBe(true);
     learnMoreShadows.push(await learnMore.evaluate(element => getComputedStyle(element).boxShadow));
   }
+  await expect(section.locator('.service-pricing-note'))
+    .toHaveText('Starting prices; final pricing depends on home size, condition, and scope.');
+  await expect(section).not.toContainText(/First-Time Cleaning|20% off|12% off|4% off|Inside Oven|Additional Square Footage/i);
 
   const exploreServices = page.getByRole('main').getByRole('link', { name: 'Explore Services', exact: true });
   await exploreServices.hover();
@@ -460,6 +526,11 @@ test('supports service FAQs and booking calls to action', async ({ page }) => {
     await expect(heading.locator('.hero-title-subject')).toHaveText(`${item.name} in`);
     await expect(heading.locator('.hero-title-location')).toHaveText('Montgomery County, MD');
     await expect(heading.locator('.hero-city')).toHaveText('Montgomery County');
+    const summary = page.locator('.service-page-hero .service-hero-summary');
+    await expect(summary.locator('strong')).toHaveCount(item.heroPrice ? 1 : 0);
+    if (item.heroPrice) await expect(summary.locator('strong')).toHaveText(item.heroPrice);
+    if (item.heroPriceNote) await expect(summary).toContainText(item.heroPriceNote);
+    await expect(page.locator('.service-page-hero .service-prices, .service-page-hero .service-price-note')).toHaveCount(0);
     await expect(page.locator('.hero-copy > p + .hero-google-rating .hero-review-logo')).toHaveCount(3);
     const purpose = main.locator('.service-purpose');
     await expect(purpose.getByRole('heading', { name: `What Is ${item.name}?`, level: 2 })).toBeVisible();

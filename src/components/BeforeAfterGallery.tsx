@@ -19,7 +19,7 @@ const photos = [
   { title: 'Living Area', src: '/images/gallery-living-3.webp', alt: 'Open living area with a sectional sofa and a large light rug', width: 680, height: 510 },
   { title: 'Move-In/Out', src: '/images/gallery-move-in-out-3.webp', alt: 'Empty carpeted room with wide windows and clean walls', width: 382, height: 510 },
   { title: 'Bedroom', src: '/images/gallery-bedroom-4.webp', alt: 'Bedroom with a black bunk bed and a sunlit window', width: 382, height: 510 },
-  { title: 'Kitchen', src: '/images/gallery-kitchen-4.webp', alt: 'White kitchen with stone counters, an island, and gray flooring', width: 680, height: 510 },
+  { title: 'Kitchen', src: '/images/gallery-kitchen-4.webp', alt: 'White kitchen with stone counters and an island', width: 680, height: 510 },
   { title: 'Living Area', src: '/images/gallery-living-4.webp', alt: 'Living area with wood floors, a sectional sofa, and entertainment center', width: 382, height: 510 },
   { title: 'Bedroom', src: '/images/gallery-bedroom-5.webp', alt: 'Neutral bedroom with a dark bed, bench, rug, and wall mirror', width: 382, height: 510 },
   { title: 'Bedroom', src: '/images/gallery-bedroom-6.webp', alt: 'Bright bedroom with a light bed, pink chair, and ceiling fan', width: 382, height: 510 },

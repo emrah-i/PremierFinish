@@ -1,4 +1,4 @@
-import { For, createSignal } from 'solid-js';
+import { For, Show, createSignal } from 'solid-js';
 import BeforeAfterGallery from '../components/BeforeAfterGallery';
 import BookingLink from '../components/BookingLink';
 import EstimateSection from '../components/estimate/EstimateSection';
@@ -18,12 +18,15 @@ export default function Service(props: { service: ServiceRoute }) {
   const [openFaq, setOpenFaq] = createSignal<number>();
 
   return <main id="main-content" tabindex="-1" class="service-page">
-    <section class="hero service-page-hero quote-form-hero hero-wide-copy"
+    <section class={`hero service-page-hero service-page-hero-${props.service.id} quote-form-hero hero-wide-copy`}
       aria-labelledby="service-page-title" data-reveal-group="" data-reveal-children="">
       <Photo image={props.service.photo} priority sizes="100vw" class="hero-photo" />
       <div class="hero-copy">
+        <p class="hero-eyebrow">Residential cleaning across Montgomery County</p>
         <HeroTitle id="service-page-title" subject={props.service.name} location="Montgomery County, MD" />
-        <p>{props.service.summary}</p>
+        <p class="service-hero-summary">{props.service.summary}<Show when={props.service.heroPricing}>{pricing => <>
+          {' '}<strong>{pricing().emphasis}<Show when={pricing().note}> {pricing().note}</Show></strong>
+        </>}</Show></p>
         <HeroGoogleRating />
         <HeroActions workHref="#service-details" />
       </div>

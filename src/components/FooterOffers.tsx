@@ -1,4 +1,5 @@
 import { createSignal, For, onCleanup, onMount, Show, type ParentProps } from 'solid-js';
+import { cancelModal, closeModal } from '../lib/modal';
 import { bookingKoala, myBookingsPath } from '../shared/booking';
 import { displayedCategories, site } from '../shared/content';
 import { normalizeFields } from '../shared/estimates';
@@ -43,6 +44,7 @@ function FooterOffer(props: OfferProps) {
   let dialog!: HTMLDialogElement;
   let trigger!: HTMLButtonElement;
   let close!: HTMLButtonElement;
+  let title!: HTMLHeadingElement;
   let returnFocus: HTMLElement | undefined;
 
   function openDialog(source: 'manual' | 'automatic') {
@@ -50,55 +52,35 @@ function FooterOffer(props: OfferProps) {
     const active = document.activeElement;
     returnFocus = source === 'manual' ? trigger
       : active instanceof HTMLElement && active !== document.body ? active : undefined;
+    const initialFocus = source === 'automatic'
+      ? dialog.querySelector<HTMLInputElement>('input[name="name"]:enabled') ?? title
+      : close;
+    initialFocus.autofocus = true;
     dialog.showModal();
-    close.focus();
+    initialFocus.autofocus = false;
+    initialFocus.focus({ preventScroll: true });
   }
 
   onMount(() => {
     if (!props.autoOpenAfterHero || hasStorageItem('localStorage', firstCleanOfferDismissedKey)
       || hasStorageItem('sessionStorage', firstCleanOfferShownKey)) return;
     const hero = document.querySelector<HTMLElement>('main > .hero');
-    const nextSection = hero?.nextElementSibling;
-    if (!(nextSection instanceof HTMLElement)) return;
+    if (!hero) return;
+    const header = document.querySelector('.site-header');
 
-    let movingDown = false;
-    let sectionVisible = false;
     let lastScrollY = window.scrollY;
-    let stopped = false;
-    let observer: IntersectionObserver | undefined;
-
-    const stop = () => {
-      if (stopped) return;
-      stopped = true;
-      observer?.disconnect();
-      window.removeEventListener('scroll', handleScroll);
-    };
-    const maybeOpen = () => {
-      if (!movingDown || !sectionVisible || hasStorageItem('localStorage', firstCleanOfferDismissedKey)) return;
-      setStorageItem('sessionStorage', firstCleanOfferShownKey);
-      stop();
-      openDialog('automatic');
-    };
-    const updateVisibility = () => {
-      const bounds = nextSection.getBoundingClientRect();
-      sectionVisible = bounds.top < window.innerHeight && bounds.bottom > 0;
-    };
+    const stop = () => window.removeEventListener('scroll', handleScroll);
     function handleScroll() {
       const currentScrollY = window.scrollY;
-      if (currentScrollY > lastScrollY) movingDown = true;
+      const movingDown = currentScrollY > lastScrollY;
       lastScrollY = currentScrollY;
-      if (!observer) updateVisibility();
-      maybeOpen();
-    }
-
-    if ('IntersectionObserver' in window) {
-      observer = new IntersectionObserver(entries => {
-        sectionVisible = entries.some(entry => entry.isIntersecting);
-        maybeOpen();
-      }, { threshold: 0 });
-      observer.observe(nextSection);
-    } else {
-      updateVisibility();
+      if (!movingDown || document.querySelector('dialog[open]') || !hero) return;
+      if (hero.getBoundingClientRect().bottom > (header?.getBoundingClientRect().bottom ?? 0) + 1) return;
+      if (!hasStorageItem('localStorage', firstCleanOfferDismissedKey)) {
+        openDialog('automatic');
+        setStorageItem('sessionStorage', firstCleanOfferShownKey);
+      }
+      stop();
     }
     window.addEventListener('scroll', handleScroll, { passive: true });
     onCleanup(stop);
@@ -112,7 +94,7 @@ function FooterOffer(props: OfferProps) {
       {props.button}<Icon name="chevron-right" />
     </button>
     <dialog ref={dialog} id={props.id} class="offer-dialog rounded" aria-labelledby={`${props.id}-title`}
-      onClick={event => { if (event.target === dialog) dialog.close(); }}
+      onCancel={cancelModal} onClick={event => { if (event.target === dialog) closeModal(dialog); }}
       onClose={() => {
         const target = returnFocus;
         returnFocus = undefined;
@@ -127,8 +109,8 @@ function FooterOffer(props: OfferProps) {
         </div>
         <div class="offer-dialog-content">
           <div class="dialog-head">
-            <h2 id={`${props.id}-title`}>{props.dialogTitle}</h2>
-            <button ref={close} type="button" class="dialog-close rounded" aria-label="Close offer" onClick={() => dialog.close()}><Icon name="close" /></button>
+            <h2 ref={title} id={`${props.id}-title`} tabindex="-1">{props.dialogTitle}</h2>
+            <button ref={close} type="button" class="dialog-close rounded" aria-label="Close offer" onClick={() => closeModal(dialog)}><Icon name="close" /></button>
           </div>
           {props.children}
         </div>
@@ -138,7 +120,8 @@ function FooterOffer(props: OfferProps) {
 }
 
 function dismissOffer(event: MouseEvent) {
-  (event.currentTarget as HTMLElement).closest<HTMLDialogElement>('dialog')?.close();
+  const dialog = (event.currentTarget as HTMLElement).closest('dialog');
+  if (dialog) closeModal(dialog);
 }
 
 function FirstCleanOffer() {

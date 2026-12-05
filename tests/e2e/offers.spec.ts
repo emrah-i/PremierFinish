@@ -1,8 +1,17 @@
 import { expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { test } from './fixtures';
 
 const dismissedKey = 'premier-finish-cleaning.first-clean-offer-dismissed';
 const shownKey = 'premier-finish-cleaning.first-clean-offer-shown';
+
+async function scrollToHeroBoundary(page: Page, offset: number) {
+  await page.evaluate(offset => {
+    const hero = document.querySelector('main > .hero')!.getBoundingClientRect();
+    const header = document.querySelector('.site-header')!.getBoundingClientRect();
+    window.scrollTo(0, Math.ceil(window.scrollY + hero.bottom - header.bottom) + offset);
+  }, offset);
+}
 
 test('opens both footer offers and dismisses them with focus restored', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -17,6 +26,8 @@ test('opens both footer offers and dismisses them with focus restored', async ({
   await discount.click();
   const couponDialog = page.getByRole('dialog', { name: 'Unlock Your Discount' });
   const closeOffer = couponDialog.getByRole('button', { name: 'Close offer' });
+  await expect(couponDialog).toHaveCSS('animation-name', 'modal-enter');
+  await couponDialog.evaluate(dialog => Promise.all(dialog.getAnimations().map(animation => animation.finished)));
   await expect(closeOffer).toBeFocused();
   await expect(closeOffer).toHaveCSS('border-top-width', '0px');
   await expect(closeOffer).toHaveCSS('transition-duration', '0.125s');
@@ -81,6 +92,8 @@ test('opens both footer offers and dismisses them with focus restored', async ({
 
   await referral.click();
   const referralDialog = page.getByRole('dialog', { name: 'Share Your Referral Link' });
+  await expect(referralDialog).toHaveCSS('animation-name', 'modal-enter');
+  await referralDialog.evaluate(dialog => Promise.all(dialog.getAnimations().map(animation => animation.finished)));
   await expect(referralDialog).toContainText('Give $25, Get $25');
   await expect(referralDialog).toContainText('friend');
   await expect(referralDialog.locator('.offer-dialog-content')).toHaveCSS('background-color', 'rgb(243, 249, 254)');
@@ -113,9 +126,20 @@ test('opens both footer offers and dismisses them with focus restored', async ({
   await enlarge.press('Enter');
   const imageDialog = page.locator('.gallery-image-dialog');
   const closeImage = imageDialog.getByRole('button', { name: 'Close image' });
+  await expect(imageDialog).toHaveCSS('animation-name', 'modal-enter');
   await expect(closeImage).toHaveCSS('border-top-width', '0px');
   await expect(closeImage).toHaveCSS('transition-duration', '0.125s');
-  await closeImage.click();
+  const closing = await imageDialog.evaluate((dialog: HTMLDialogElement) => {
+    dialog.querySelector<HTMLButtonElement>('.dialog-close')!.click();
+    return { open: dialog.open, animation: getComputedStyle(dialog).animationName };
+  });
+  expect(closing).toEqual({ open: true, animation: 'modal-fade-out' });
+  await expect(imageDialog).not.toHaveAttribute('open');
+  await expect(enlarge).toBeFocused();
+
+  await enlarge.press('Enter');
+  await expect(imageDialog).toHaveAttribute('open');
+  await page.mouse.click(2, 2);
   await expect(imageDialog).not.toHaveAttribute('open');
   await expect(enlarge).toBeFocused();
 });
@@ -172,30 +196,41 @@ test('keeps every modal accessible on short phone viewports', async ({ page }) =
 test.describe('automatic first-clean offer', () => {
   test.use({ autoOffer: true });
 
-  test('opens after scrolling beyond a hero and remembers it', async ({ page }) => {
+  test('opens after scrolling beyond a hero and remembers it', async ({ page, browserName }) => {
     await page.goto('/');
     const dialog = page.getByRole('dialog', { name: 'Unlock Your Discount' });
     const focusTarget = page.getByRole('link', { name: 'Explore Services' });
     await focusTarget.focus();
     await expect(dialog).toHaveCount(0);
 
-    await page.locator('#services').scrollIntoViewIfNeeded();
+    await scrollToHeroBoundary(page, -40);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await expect(dialog).toHaveCount(0);
+    await scrollToHeroBoundary(page, 20);
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Close offer' })).toBeFocused();
+    const fullName = dialog.getByLabel('Full Name');
+    const close = dialog.getByRole('button', { name: 'Close offer' });
+    await expect(fullName).toBeFocused();
+    await expect(close).not.toBeFocused();
+    await expect(dialog).toHaveCSS('animation-name', 'none');
     await expect.poll(() => page.evaluate(key => sessionStorage.getItem(key), shownKey)).toBe('true');
-    await dialog.getByRole('button', { name: 'Close offer' }).click();
+    // WebKit's default Tab navigation skips buttons without full keyboard access.
+    if (browserName === 'webkit') await close.focus();
+    else await page.keyboard.press('Shift+Tab');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(focusTarget).toBeFocused();
     await expect.poll(() => page.evaluate(key => localStorage.getItem(key), dismissedKey)).toBe('true');
 
     await page.reload();
-    await page.locator('#services').scrollIntoViewIfNeeded();
+    await scrollToHeroBoundary(page, 20);
     await expect(dialog).toHaveCount(0);
   });
 
   test('auto-opens on community and service heroes but not pages without a hero', async ({ page }) => {
     for (const path of ['/service-areas/bethesda', '/services/standard-cleaning']) {
       await page.goto(path);
-      await page.locator('main > .hero + *').scrollIntoViewIfNeeded();
+      await scrollToHeroBoundary(page, 20);
       await expect(page.getByRole('dialog', { name: 'Unlock Your Discount' })).toBeVisible();
       await page.evaluate(key => sessionStorage.removeItem(key), shownKey);
     }
@@ -207,6 +242,22 @@ test.describe('automatic first-clean offer', () => {
     await page.goto('/contact');
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('waits for the next downward scroll when a gallery modal is open', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /^Enlarge / }).first().evaluate((button: HTMLButtonElement) => button.click());
+    const gallery = page.locator('.gallery-image-dialog[open]');
+    await expect(gallery).toBeVisible();
+    const offer = page.getByRole('dialog', { name: 'Unlock Your Discount' });
+    await scrollToHeroBoundary(page, 20);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await expect(offer).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(gallery).toHaveCount(0);
+    await expect(offer).toHaveCount(0);
+    await scrollToHeroBoundary(page, 60);
+    await expect(offer).toBeVisible();
   });
 });
 

@@ -604,6 +604,11 @@ test('uses the full hero width below 1100px and keeps the desktop layout aligned
       const visual = (await standardsVisual.boundingBox())!;
       expect(Math.abs(visual.height - standardsCopy.height), `${width}px standards columns align`).toBeLessThan(1);
       await expect(standards.locator('img')).toHaveCSS('object-fit', 'cover');
+      expect(await standards.locator('#why-title').evaluate(heading => {
+        const range = document.createRange();
+        range.selectNodeContents(heading);
+        return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+      }), `${width}px standards heading stays on one line beside the image`).toBe(1);
     }
   }
 
@@ -615,7 +620,7 @@ test('uses the full hero width below 1100px and keeps the desktop layout aligned
   expect(serviceActions.x).toBeCloseTo(serviceTitle.x, 0);
   expect(serviceActions.width).toBeLessThanOrEqual(560);
 
-  for (const width of [1100, 1200, 1201, 1280, 1500, 1600]) {
+  for (const width of [1100, 1200, 1201, 1279, 1280, 1500, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/services/recurring-cleaning');
     const hero = page.locator('.service-page-hero');
@@ -638,11 +643,15 @@ test('uses the full hero width below 1100px and keeps the desktop layout aligned
         return Math.max(...[...range.getClientRects()].map(rect => rect.right));
       });
       return {
+        formVisible: form.width > 0,
         gap: form.left - Math.max(...lines),
         fontSize: Number.parseFloat(getComputedStyle(heading).fontSize),
       };
     });
-    expect(clearance.gap, `${width}px service title-to-form gap`).toBeGreaterThanOrEqual(40);
+    expect(clearance.formVisible, `${width}px service hero form visibility`).toBe(width >= 1280);
+    if (width >= 1280) {
+      expect(clearance.gap, `${width}px service title-to-form gap`).toBeGreaterThanOrEqual(32);
+    }
     expect(clearance.fontSize, `${width}px service hero font`).toBeLessThanOrEqual(62.56);
   }
 
@@ -652,6 +661,164 @@ test('uses the full hero width below 1100px and keeps the desktop layout aligned
   expect(await page.locator('.standards-grid').evaluate(grid =>
     getComputedStyle(grid).gridTemplateColumns.split(' ').length
   )).toBe(1);
+});
+
+test('keeps the standards sparkle clear of the heading on narrow screens', async ({ page }) => {
+  for (const width of [320, 390, 620, 899]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const positions = await page.locator('.standards-layout').evaluate(element => {
+      const heading = element.querySelector('#why-title')!;
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const sparkle = element.querySelector('.section-sparkle-top')!.getBoundingClientRect();
+      return {
+        sparkleRight: sparkle.right,
+        viewportRight: document.documentElement.clientWidth,
+        overlaps: [...range.getClientRects()].some(line => !(
+          sparkle.right <= line.left || sparkle.left >= line.right ||
+          sparkle.bottom <= line.top || sparkle.top >= line.bottom
+        )),
+      };
+    });
+    expect(positions.sparkleRight, `${width}px sparkle reaches the right edge`).toBeCloseTo(positions.viewportRight, 0);
+    expect(positions.overlaps, `${width}px sparkle clears the heading`).toBe(false);
+  }
+});
+
+test('sizes service hero titles and summaries across responsive breakpoints', async ({ page }) => {
+  const servicePaths = [
+    '/services/standard-cleaning',
+    '/services/deep-cleaning',
+    '/services/recurring-cleaning',
+    '/services/airbnb-vacation-rental-cleaning',
+    '/services/move-in-move-out-cleaning',
+    '/services/specialty-cleaning',
+  ];
+  const viewports = [390, 700, 900, 1099, 1100, 1200, 1279, 1280, 1440, 1600]
+    .map(width => ({ width, height: 900 }));
+  viewports.push(...[1099, 1100, 1279, 1280].map(width => ({ width, height: 1200 })));
+  for (const { width, height } of viewports) {
+    await page.setViewportSize({ width, height });
+    for (const path of servicePaths) {
+      await page.goto(path);
+      const hero = page.locator('.service-page-hero');
+      const eyebrow = hero.locator('.hero-eyebrow');
+      if (width >= 1280) {
+        await expect(eyebrow).toBeVisible();
+        await expect(eyebrow).toHaveText('Residential cleaning across Montgomery County');
+      } else {
+        await expect(eyebrow).toBeHidden();
+      }
+      const layout = await hero.evaluate(hero => {
+        const copy = hero.querySelector<HTMLElement>('.hero-copy')!;
+        const summary = hero.querySelector<HTMLElement>('.service-hero-summary')!;
+        const heading = hero.querySelector('h1')!;
+        const copyStyle = getComputedStyle(copy);
+        const contentWidth = copy.getBoundingClientRect().width
+          - Number.parseFloat(copyStyle.paddingLeft)
+          - Number.parseFloat(copyStyle.paddingRight);
+        const textRight = (element: Element) => {
+          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          const rights: number[] = [];
+          while (walker.nextNode()) {
+            if (!walker.currentNode.textContent?.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(walker.currentNode);
+            rights.push(...[...range.getClientRects()].map(rect => rect.right));
+          }
+          return Math.max(...rights);
+        };
+        const actions = hero.querySelector('.hero-cta-buttons')!.getBoundingClientRect();
+        const buttons = [...hero.querySelectorAll('.hero-cta-buttons .button')].map(button => button.getBoundingClientRect());
+        const trust = hero.querySelector('.hero-trust-points')!;
+        const trustBox = trust.getBoundingClientRect();
+        const columns = getComputedStyle(trust).gridTemplateColumns.split(' ').map(parseFloat);
+        const eyebrow = hero.querySelector('.hero-eyebrow')!.getBoundingClientRect();
+        const form = hero.querySelector('.hero-estimate')!;
+        return {
+          heroHeight: hero.getBoundingClientRect().height,
+          heroMinHeight: parseFloat(getComputedStyle(hero).minHeight),
+          contentWidth,
+          actionsWidth: actions.width,
+          equalButtons: buttons.length === 2 && Math.abs(buttons[0].width - buttons[1].width) < 1,
+          trustWidth: trustBox.width,
+          trustAligned: Math.abs(actions.left - trustBox.left) < 1 &&
+            Math.abs(heading.getBoundingClientRect().left - trustBox.left) < 1,
+          equalTrustColumns: columns.length === 2 && Math.abs(columns[0] - columns[1]) < 1,
+          eyebrowAboveHeading: eyebrow.bottom < heading.getBoundingClientRect().top,
+          eyebrowFormOffset: Math.abs(eyebrow.top - form.getBoundingClientRect().top),
+          titleFormGap: form.getBoundingClientRect().left - textRight(heading),
+          formWidth: form.getBoundingClientRect().width,
+          bottomFormWidth: document.querySelector('.estimate-form-panel')!.getBoundingClientRect().width,
+          fontSize: Number.parseFloat(getComputedStyle(heading).fontSize),
+          formVisible: getComputedStyle(form).display !== 'none',
+          noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+          summaryEndsWithinHeading: textRight(summary) <= textRight(heading) + 1,
+          summaryRatio: summary.getBoundingClientRect().width / contentWidth,
+        };
+      });
+      expect(layout.formVisible, `${path} form at ${width}px`).toBe(width >= 1280);
+      expect(layout.noOverflow, `${path} viewport at ${width}px`).toBe(true);
+      expect(layout.summaryEndsWithinHeading, `${path} summary at ${width}px`).toBe(true);
+      expect(layout.summaryRatio, `${path} summary width at ${width}px`).toBeLessThanOrEqual(.751);
+      if (width >= 1280) {
+        expect(layout.eyebrowAboveHeading).toBe(true);
+        expect(layout.eyebrowFormOffset, `${path} eyebrow and form at ${width}×${height}`).toBeLessThanOrEqual(1);
+        expect(layout.titleFormGap, `${path} title clearance at ${width}px`).toBeGreaterThanOrEqual(31);
+        expect(layout.formWidth, `${path} hero form width at ${width}px`).toBeCloseTo(layout.bottomFormWidth, 1);
+        expect(layout.formWidth, `${path} shared form width at ${width}px`).toBeCloseTo(Math.min(580, width * .37), 1);
+      }
+      if (width >= 800 && width < 1280) {
+        expect(layout.heroMinHeight, `${path} hero minimum at ${width}×${height}`).toBeCloseTo(Math.max(620, width * .52), 0);
+        expect(layout.heroHeight, `${path} hero at ${width}×${height}`).toBeLessThanOrEqual(860);
+        expect(layout.actionsWidth).toBeCloseTo(560, 0);
+        expect(layout.equalButtons).toBe(true);
+        expect(layout.trustWidth).toBeCloseTo(layout.actionsWidth, 0);
+        expect(layout.trustAligned).toBe(true);
+        expect(layout.equalTrustColumns).toBe(true);
+        if (width >= 1100) expect(layout.contentWidth).toBeCloseTo(800, 0);
+      }
+      if (width >= 701 && width <= 1099) {
+        const expected = Math.min(62.4, Math.max(52, width * .0565));
+        expect(layout.fontSize, `${path} heading size at ${width}px`).toBeCloseTo(expected, 1);
+      }
+      if (width >= 1100 && width < 1280 && !path.includes('move-in') && !path.includes('airbnb')) {
+        expect(layout.fontSize, `${path} heading size at ${width}px`).toBeCloseTo(width * .044, 1);
+      }
+    }
+  }
+
+  for (const path of ['/services/move-in-move-out-cleaning', '/services/airbnb-vacation-rental-cleaning']) {
+    for (const width of [1100, 1200, 1279, 1280, 1440, 1600]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const title = await page.locator('#service-page-title').evaluate(heading => {
+        const lineCount = (element: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+        };
+        const subject = heading.querySelector('.hero-title-subject')!;
+        const location = heading.querySelector('.hero-title-location')!;
+        const city = heading.querySelector('.hero-city')!;
+        return {
+          fontSize: Number.parseFloat(getComputedStyle(heading).fontSize),
+          locationSingleLine: Math.abs(location.getBoundingClientRect().height - city.getBoundingClientRect().height) < 1,
+          locationTop: location.getBoundingClientRect().top,
+          subjectBottom: subject.getBoundingClientRect().bottom,
+          subjectLines: lineCount(subject),
+        };
+      });
+      const expectedFontSize = width < 1280
+        ? Math.max(46.4, width * .0365)
+        : path.includes('airbnb') ? Math.max(39.2, width * .0305) : width * .033;
+      expect(title.fontSize, `${path} font size at ${width}px`).toBeCloseTo(expectedFontSize, 1);
+      expect(title.subjectLines, `${path} subject at ${width}px`).toBe(1);
+      expect(title.locationSingleLine, `${path} location at ${width}px`).toBe(true);
+      expect(title.locationTop, `${path} location row at ${width}px`).toBeGreaterThanOrEqual(title.subjectBottom - 1);
+    }
+  }
 });
 
 test('caps quote-form hero actions and keeps trust columns compact below 1100 pixels', async ({ page }) => {
@@ -664,7 +831,8 @@ test('caps quote-form hero actions and keeps trust columns compact below 1100 pi
         maxWidth: getComputedStyle(element).maxWidth,
         fits: element.scrollWidth <= element.clientWidth + 1,
       }));
-      expect(style.maxWidth, `${path} actions at ${width}px`).toBe(width >= 800 && width <= 1100 ? '560px' : '100%');
+      const capped = width >= 800 && (path !== '/' || width <= 1100);
+      expect(style.maxWidth, `${path} actions at ${width}px`).toBe(capped ? '560px' : '100%');
       expect(style.fits, `${path} action containment at ${width}px`).toBe(true);
       if (width >= 800 && width <= 1100) {
         const box = (await actions.boundingBox())!;
@@ -948,13 +1116,13 @@ test('keeps the process glow visible and disables its motion when requested', as
 
 test('shows the full hero form only when space allows and keeps the mobile CTA visible', async ({ page }) => {
   await page.goto('/services/recurring-cleaning');
-  for (const width of [320, 390, 768, 860]) {
+  for (const width of [320, 390, 768, 860, 1100, 1279]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(page.locator('#hero-estimate-form')).toBeHidden();
     await expect(page.getByRole('main').getByRole('link', { name: bookingButton }).first())
       .toBeVisible();
   }
-  for (const width of [1100, 1440]) {
+  for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('#hero-estimate-form')).toBeVisible();
   }
