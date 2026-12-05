@@ -427,20 +427,21 @@ test('uses consistent navigation and footer underline geometry', async ({ page }
     return {
       color: underline.backgroundColor,
       height: underline.height,
-      transform: underline.transform,
+      width: underline.width,
       duration: underline.transitionDuration,
       property: underline.transitionProperty,
     };
   })).toEqual({
     color: 'rgb(96, 181, 245)',
     height: '2px',
-    transform: 'matrix(0, 0, 0, 1, 0, 0)',
+    width: '0px',
     duration: '0.125s',
-    property: 'transform',
+    property: 'width',
   });
   await navBooking.hover();
-  await expect.poll(() => navUnderline.evaluate(element => getComputedStyle(element, '::after').transform))
-    .toBe('matrix(1, 0, 0, 1, 0, 0)');
+  await expect.poll(() => navUnderline.evaluate(element =>
+    Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
+    .toBe(1000);
 
   const footerLinks = page.getByRole('contentinfo').locator('.footer-explore a, .footer-services a').first();
   expect(await footerLinks.evaluate(element => {
@@ -448,17 +449,26 @@ test('uses consistent navigation and footer underline geometry', async ({ page }
     return {
       color: underline.backgroundColor,
       height: underline.height,
-      transform: underline.transform,
+      width: underline.width,
       duration: underline.transitionDuration,
       property: underline.transitionProperty,
     };
   })).toEqual({
-    color: 'rgb(96, 181, 245)', height: '2px', transform: 'matrix(0, 0, 0, 1, 0, 0)',
-    duration: '0.125s', property: 'transform',
+    color: 'rgb(96, 181, 245)', height: '2px', width: '0px',
+    duration: '0.125s', property: 'width',
   });
   await footerLinks.hover();
-  await expect.poll(() => footerLinks.evaluate(element => getComputedStyle(element, '::after').transform))
-    .toBe('matrix(1, 0, 0, 1, 0, 0)');
+  await expect.poll(() => footerLinks.evaluate(element =>
+    Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
+    .toBe(1000);
+  expect(await page.locator('.footer-explore ul, .footer-services ul').evaluateAll(lists => lists.map(list => {
+    const underlines = [...list.querySelectorAll<HTMLElement>('.animated-underline')].map(element => {
+      const style = getComputedStyle(element, '::after');
+      return element.getBoundingClientRect().top + parseFloat(style.top);
+    });
+    return underlines.slice(1).every((top, index) =>
+      Math.abs(top - underlines[index] - Math.round(top - underlines[index])) < .01);
+  }))).toEqual([true, true]);
 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.getByRole('button', { name: 'Open menu' }).click();
@@ -467,10 +477,10 @@ test('uses consistent navigation and footer underline geometry', async ({ page }
     const underline = getComputedStyle(element, '::after');
     return {
       height: underline.height,
-      transform: underline.transform,
+      width: underline.width,
       duration: underline.transitionDuration,
     };
-  })).toEqual({ height: '2px', transform: 'matrix(0, 0, 0, 1, 0, 0)', duration: '0.125s' });
+  })).toEqual({ height: '2px', width: '0px', duration: '0.125s' });
   await page.getByRole('button', { name: 'Close menu' }).click();
 
   const narrowFooterLink = page.getByRole('contentinfo').getByRole('link', { name: 'Airbnb & Vacation Rentals' });
@@ -577,10 +587,18 @@ test('uses the full hero width below 1100px and keeps the desktop layout aligned
     }
     const standards = page.locator('.standards-layout');
     const standardsVisual = standards.locator('.standards-visual');
+    const standardsSparkles = standards.locator(':scope > .section-sparkle');
     const standardsCopy = (await standards.locator(':scope > div').nth(1).boundingBox())!;
+    await expect(standardsSparkles).toHaveCount(3);
+    expect(await standardsSparkles.evaluateAll(items => items.map(item => getComputedStyle(item).display)))
+      .toEqual(Array(3).fill(width <= 1200 ? 'block' : 'none'));
     if (width <= 1200) {
       await expect(standardsVisual).toBeHidden();
+      await expect(standardsSparkles.first()).toHaveCSS('background-image', /sparkle\.png/);
       const standardsBox = (await standards.boundingBox())!;
+      const middleSparkle = (await standardsSparkles.nth(1).boundingBox())!;
+      expect(middleSparkle.x, `${width}px middle standards sparkle stays in the navy gutter`)
+        .toBeGreaterThanOrEqual(standardsBox.x + standardsBox.width - 1);
       expect(standardsCopy.width, `${width}px standards copy uses the freed width`).toBeCloseTo(standardsBox.width, 0);
     } else {
       const visual = (await standardsVisual.boundingBox())!;
@@ -597,10 +615,20 @@ test('uses the full hero width below 1100px and keeps the desktop layout aligned
   expect(serviceActions.x).toBeCloseTo(serviceTitle.x, 0);
   expect(serviceActions.width).toBeLessThanOrEqual(560);
 
-  for (const width of [1100, 1280, 1500, 1600]) {
+  for (const width of [1100, 1200, 1201, 1280, 1500, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/services/recurring-cleaning');
     const hero = page.locator('.service-page-hero');
+    const detailSparkles = page.locator('.service-page-details .section-sparkle');
+    await expect(detailSparkles).toHaveCount(3);
+    expect(await detailSparkles.evaluateAll(items => items.map(item => getComputedStyle(item).display)))
+      .toEqual(Array(3).fill(width <= 1200 ? 'block' : 'none'));
+    if (width <= 1200) {
+      const detailsBox = (await page.locator('.service-page-details > .shell').boundingBox())!;
+      const middleSparkle = (await detailSparkles.nth(1).boundingBox())!;
+      expect(middleSparkle.x, `${width}px middle service sparkle stays in the navy gutter`)
+        .toBeGreaterThanOrEqual(detailsBox.x + detailsBox.width - 1);
+    }
     const clearance = await hero.evaluate(element => {
       const form = element.querySelector('.hero-estimate')!.getBoundingClientRect();
       const heading = element.querySelector('h1')!;
@@ -842,17 +870,18 @@ test('animates the Contact underlines and brightens action buttons with a glow',
       return {
         color: underline.backgroundColor,
         height: underline.height,
-        transform: underline.transform,
+        width: underline.width,
         duration: underline.transitionDuration,
         property: underline.transitionProperty,
       };
     })).toEqual({
-      color: 'rgb(96, 181, 245)', height: '2px', transform: 'matrix(0, 0, 0, 1, 0, 0)',
-      duration: '0.125s', property: 'transform',
+      color: 'rgb(96, 181, 245)', height: '2px', width: '0px',
+      duration: '0.125s', property: 'width',
     });
     await link.hover();
-    await expect.poll(() => link.evaluate(element => getComputedStyle(element, '::after').transform))
-      .toBe('matrix(1, 0, 0, 1, 0, 0)');
+    await expect.poll(() => link.evaluate(element =>
+      Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
+      .toBe(1000);
   }
   await expect(main.getByRole('link', { name: 'Book Online' })).toHaveCSS('font-weight', '700');
   await expect(main.getByText('support@premierfinishcleaning.com', { exact: true })).toBeVisible();
@@ -878,11 +907,12 @@ test('uses the brand blue booking action and animated Contact Us fallbacks', asy
     await page.goto(path);
     const contact = page.getByRole('main').getByRole('link', { name: 'Contact Us' });
     await expect(contact).toHaveCSS('font-weight', '700');
-    await expect.poll(() => contact.evaluate(element => getComputedStyle(element, '::after').transform))
-      .toBe('matrix(0, 0, 0, 1, 0, 0)');
+    await expect.poll(() => contact.evaluate(element => getComputedStyle(element, '::after').width))
+      .toBe('0px');
     await contact.hover();
-    await expect.poll(() => contact.evaluate(element => getComputedStyle(element, '::after').transform))
-      .toBe('matrix(1, 0, 0, 1, 0, 0)');
+    await expect.poll(() => contact.evaluate(element =>
+      Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
+      .toBe(1000);
   }
 });
 
@@ -899,8 +929,8 @@ test('keeps the service areas and booking links usable on short mobile viewports
   const contact = page.getByRole('main').getByRole('link', { name: 'Contact Us' });
   await expect(contact).toBeVisible();
   await expect(contact).toHaveCSS('font-weight', '700');
-  await expect.poll(() => contact.evaluate(element => getComputedStyle(element, '::after').transform))
-    .toBe('matrix(0, 0, 0, 1, 0, 0)');
+  await expect.poll(() => contact.evaluate(element => getComputedStyle(element, '::after').width))
+    .toBe('0px');
 });
 
 test('keeps the process glow visible and disables its motion when requested', async ({ page }) => {
@@ -947,6 +977,21 @@ test('keeps the hero and bottom estimate forms equally wide at corresponding des
   const panel = page.locator('.estimate-form-panel');
   const section = page.locator('.estimate-section-inner');
   expect((await panel.boundingBox())?.width).toBe((await section.boundingBox())?.width);
+});
+
+test('caps the desktop homepage hero on tall viewports', async ({ page }) => {
+  for (const height of [900, 964, 1100, 1400]) {
+    await page.setViewportSize({ width: 1440, height });
+    await page.goto('/');
+    const hero = page.locator('#home-hero');
+    const heroBox = (await hero.boundingBox())!;
+    const formBox = (await hero.locator('.hero-estimate').boundingBox())!;
+    const expectedHeight = Math.min(height - 116, 860);
+    expect(heroBox.height, `${height}px viewport hero height`).toBeCloseTo(expectedHeight, 1);
+    expect(formBox.y, `${height}px viewport form top`).toBeGreaterThanOrEqual(heroBox.y);
+    expect(formBox.y + formBox.height, `${height}px viewport form bottom`)
+      .toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
+  }
 });
 
 test('keeps the cleaning gallery readable on tablets without upscaling modal images', async ({ page }) => {

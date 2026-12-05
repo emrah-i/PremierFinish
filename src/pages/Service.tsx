@@ -34,6 +34,9 @@ export default function Service(props: { service: ServiceRoute }) {
 
     <section id="service-details" class="section service-page-details" aria-labelledby="service-project-title">
       <div class="shell" data-reveal-group="" data-reveal-children="">
+        <span class="section-sparkle section-sparkle-top" aria-hidden="true" />
+        <span class="section-sparkle section-sparkle-middle" aria-hidden="true" />
+        <span class="section-sparkle section-sparkle-bottom" aria-hidden="true" />
         <SectionHeading id="service-project-title" title="What’s Included" />
         <ul class="service-grid" role="list">
           <For each={props.service.highlights}>{highlight => <li class="service-card rounded">

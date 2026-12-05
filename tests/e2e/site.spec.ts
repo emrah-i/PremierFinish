@@ -47,6 +47,63 @@ const services = [
 ] as const;
 const navigationOrder = ['Home', 'Services', 'Service Areas', 'Book a Cleaning', 'My Bookings', 'About Us', 'Contact Us'];
 
+test('preserves shared underline geometry, timing, states, and reduced motion', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
+  const nav = page.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' });
+  const current = nav.getByRole('link', { name: 'Home', exact: true }).locator('.animated-underline');
+  const bookingLink = nav.getByRole('link', { name: 'Book a Cleaning', exact: true });
+  const underline = bookingLink.locator('.animated-underline');
+  const initialSize = await bookingLink.evaluate(element => {
+    const target = element as HTMLElement;
+    return { height: target.offsetHeight, width: target.offsetWidth };
+  });
+
+  expect(await underline.evaluate(element => {
+    const style = getComputedStyle(element, '::after');
+    return {
+      color: style.backgroundColor,
+      duration: style.transitionDuration,
+      easing: style.transitionTimingFunction,
+      height: style.height,
+      property: style.transitionProperty,
+      width: style.width,
+    };
+  })).toEqual({
+    color: 'rgb(96, 181, 245)',
+    duration: '0.125s',
+    easing: 'ease-out',
+    height: '2px',
+    property: 'width',
+    width: '0px',
+  });
+  await expect.poll(() => current.evaluate(element =>
+    Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
+    .toBe(1000);
+
+  await bookingLink.hover();
+  await expect.poll(() => underline.evaluate(element =>
+    Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
+    .toBe(1000);
+  expect(await bookingLink.evaluate(element => {
+    const target = element as HTMLElement;
+    return { height: target.offsetHeight, width: target.offsetWidth };
+  }))
+    .toEqual(initialSize);
+
+  await page.getByRole('banner').locator('.wordmark').hover();
+  await expect.poll(() => underline.evaluate(element => getComputedStyle(element, '::after').width))
+    .toBe('0px');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(underline).toHaveCSS('transition-duration', '0s');
+  await bookingLink.hover();
+  await expect.poll(() => underline.evaluate(element =>
+    Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
+    .toBe(1000);
+});
+
 test('renders the complete prerendered route set with unique cleaning metadata', async ({ page, request }) => {
   const paths = [
     '/',
@@ -198,6 +255,10 @@ test('links each community to its own prerendered page and keeps My Bookings ava
   await nav.getByRole('link', { name: 'My Bookings', exact: true }).click();
   await expect(page).toHaveURL(/\/my-bookings$/);
   await expect(main.getByRole('link', { name: 'Contact Us' })).toBeVisible();
+  const referral = main.getByRole('complementary', { name: 'Refer a Friend' });
+  await expect(referral).toContainText('Give $25, Get $25');
+  await expect(referral.getByRole('link')).toHaveCount(0);
+  await expect(referral.getByRole('button')).toHaveCount(0);
 });
 
 test('presents all six services from the homepage and preselects their pages', async ({ page, isMobile }) => {

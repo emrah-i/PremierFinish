@@ -27,6 +27,9 @@ export default function WhyChooseUs() {
         <span class="sparkle sparkle-three" aria-hidden="true" />
         <span class="sparkle sparkle-four" aria-hidden="true" />
       </div>
+      <span class="section-sparkle section-sparkle-top" aria-hidden="true" />
+      <span class="section-sparkle section-sparkle-middle" aria-hidden="true" />
+      <span class="section-sparkle section-sparkle-bottom" aria-hidden="true" />
       <div>
         <SectionHeading id="why-title" title="Our Professional Cleaning Standards" />
         <div class="standards-grid" data-reveal-group="" data-reveal-children="">

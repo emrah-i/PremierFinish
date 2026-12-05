@@ -21,21 +21,22 @@
 .offer-dialog-summary { display: grid; align-content: center; gap: 8px; background: var(--color-charcoal); color: white; }
 .offer-dialog-amount { color: var(--color-brand-blue); font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 750; line-height: 1; }
 .offer-dialog-headline { font-size: clamp(1.3rem, 2.4vw, 1.75rem); font-weight: 740; line-height: 1.15; white-space: nowrap; }
-.offer-dialog-content { display: grid; align-content: center; gap: 14px; background: var(--color-form-blue); }
-.offer-dialog-content .dialog-head { align-items: start; }
-.offer-dialog-content .dialog-head h2 { margin: 0; font-size: clamp(1.1rem, 5.3vw, 1.9rem); letter-spacing: -.035em; white-space: nowrap; }
-.offer-dialog-content .dialog-close { margin: -7px -7px 0 0; }
+.offer-dialog-details { font-size: clamp(.875rem, 1.8vw, 1rem); line-height: 1.45; overflow-wrap: normal; }
+.offer-dialog-content { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 14px; padding-block: 1rem .75rem; background: var(--color-form-blue); }
+.offer-dialog-content .dialog-head { align-items: center; }
+.offer-dialog-content .dialog-head h2 { margin: 0; font-size: clamp(1.4rem, 3.5vw, 1.9rem); letter-spacing: -.035em; white-space: nowrap; }
+.offer-dialog-content .dialog-close { margin: 0 -7px 0 0; }
 .site-footer .offer-dialog :focus-visible { outline-color: var(--color-brand-blue); }
-.offer-dialog .button { width: 100%; font-size: 1rem; }
-.offer-form .button { margin-top: 14px; }
-.offer-actions { display: grid; }
+.offer-dialog .button { display: flex; box-sizing: border-box; width: auto; max-width: none; min-width: 0; font-size: 1rem; white-space: normal; }
+.offer-form .button { width: 100%; margin-top: 14px; }
+.offer-actions { display: grid; min-width: 0; }
 .offer-dismiss {
   display: flex;
   align-items: center;
   justify-content: center;
   width: fit-content;
   min-height: 44px;
-  margin: 4px auto 0;
+  margin: 6px auto 0;
   padding: 0 8px;
   border: 0;
   background-color: transparent;
@@ -47,18 +48,19 @@
 .offer-form .form-error { margin-top: 8px; padding: 8px; }
 .offer-receipt { padding-block: 8px; }
 
-@media (max-width: 620px) {
+@media (max-width: 50rem) {
+  .offer-dialog-content .dialog-head { min-width: 0; }
+  .offer-dialog-content .dialog-head h2 { min-width: 0; white-space: normal; overflow-wrap: normal; }
+}
+
+@media (max-width: 46rem) {
   .offer-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
   .offer-dialog-layout { grid-template-columns: minmax(0, 1fr); }
-  .offer-dialog-summary, .offer-dialog-content { padding: 14px; }
-  .offer-dialog-summary { align-content: start; gap: 4px; }
-  .offer-dialog-amount { font-size: 2.25rem; }
-  .offer-dialog-headline, .offer-dialog-content .dialog-head h2 { white-space: normal; }
+  .offer-dialog-summary { display: none; }
+  .offer-dialog-content { padding: .75rem 14px; }
   .offer-dialog-content { align-content: start; gap: 10px; }
-  .offer-dialog-content .dialog-head { min-width: 0; }
-  .offer-dialog-content .dialog-head h2 { min-width: 0; overflow-wrap: anywhere; }
-  .offer-dialog-content .dialog-close { margin: -5px -5px 0 0; }
+  .offer-dialog-content .dialog-close { margin: 0 -5px 0 0; }
   .offer-dialog .dialog-fields { gap: 9px 10px; }
   .offer-form .button { margin-top: 10px; }
-  .offer-dismiss { min-height: 40px; margin-top: 0; }
+  .offer-dismiss { min-height: 40px; margin-top: 4px; }
 }

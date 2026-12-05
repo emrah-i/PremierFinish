@@ -34,9 +34,13 @@ export async function expectInvalid(field: Locator, guidance: RegExp) {
   await expect(field).toHaveAccessibleDescription(guidance);
 }
 
-export const test = base.extend<{ browserChecks: void }>({
-  browserChecks: [async ({ context }, use) => {
+export const test = base.extend<{ autoOffer: boolean; browserChecks: void }>({
+  autoOffer: [false, { option: true }],
+  browserChecks: [async ({ context, autoOffer }, use) => {
     const errors: Error[] = [];
+    if (!autoOffer) await context.addInitScript(() => {
+      try { localStorage.setItem('premier-finish-cleaning.first-clean-offer-dismissed', 'true'); } catch { /* Cross-origin frames may deny storage. */ }
+    });
     const watch = (page: Page) => page.on('pageerror', error => errors.push(error));
     context.on('page', watch);
     context.pages().forEach(watch);

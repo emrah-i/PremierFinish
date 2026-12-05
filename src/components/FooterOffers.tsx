@@ -1,4 +1,4 @@
-import { createSignal, For, Show, type ParentProps } from 'solid-js';
+import { createSignal, For, onCleanup, onMount, Show, type ParentProps } from 'solid-js';
 import { bookingKoala, myBookingsPath } from '../shared/booking';
 import { displayedCategories, site } from '../shared/content';
 import { normalizeFields } from '../shared/estimates';
@@ -18,28 +18,112 @@ type OfferProps = ParentProps<{
   headline: string;
   details: string;
   dialogTitle: string;
+  autoOpenAfterHero?: boolean;
   onClose?: () => void;
 }>;
+
+const firstCleanOfferDismissedKey = 'premier-finish-cleaning.first-clean-offer-dismissed';
+const firstCleanOfferShownKey = 'premier-finish-cleaning.first-clean-offer-shown';
+
+type StorageName = 'localStorage' | 'sessionStorage';
+
+function hasStorageItem(storage: StorageName, key: string) {
+  try { return window[storage].getItem(key) === 'true'; } catch { return false; }
+}
+
+function setStorageItem(storage: StorageName, key: string) {
+  try { window[storage].setItem(key, 'true'); } catch { /* Continue without persistence when storage is unavailable. */ }
+}
+
+function suppressFirstCleanOffer() {
+  setStorageItem('localStorage', firstCleanOfferDismissedKey);
+}
 
 function FooterOffer(props: OfferProps) {
   let dialog!: HTMLDialogElement;
   let trigger!: HTMLButtonElement;
   let close!: HTMLButtonElement;
+  let returnFocus: HTMLElement | undefined;
+
+  function openDialog(source: 'manual' | 'automatic') {
+    if (dialog.open) return;
+    const active = document.activeElement;
+    returnFocus = source === 'manual' ? trigger
+      : active instanceof HTMLElement && active !== document.body ? active : undefined;
+    dialog.showModal();
+    close.focus();
+  }
+
+  onMount(() => {
+    if (!props.autoOpenAfterHero || hasStorageItem('localStorage', firstCleanOfferDismissedKey)
+      || hasStorageItem('sessionStorage', firstCleanOfferShownKey)) return;
+    const hero = document.querySelector<HTMLElement>('main > .hero');
+    const nextSection = hero?.nextElementSibling;
+    if (!(nextSection instanceof HTMLElement)) return;
+
+    let movingDown = false;
+    let sectionVisible = false;
+    let lastScrollY = window.scrollY;
+    let stopped = false;
+    let observer: IntersectionObserver | undefined;
+
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      observer?.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+    };
+    const maybeOpen = () => {
+      if (!movingDown || !sectionVisible || hasStorageItem('localStorage', firstCleanOfferDismissedKey)) return;
+      setStorageItem('sessionStorage', firstCleanOfferShownKey);
+      stop();
+      openDialog('automatic');
+    };
+    const updateVisibility = () => {
+      const bounds = nextSection.getBoundingClientRect();
+      sectionVisible = bounds.top < window.innerHeight && bounds.bottom > 0;
+    };
+    function handleScroll() {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY > lastScrollY) movingDown = true;
+      lastScrollY = currentScrollY;
+      if (!observer) updateVisibility();
+      maybeOpen();
+    }
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        sectionVisible = entries.some(entry => entry.isIntersecting);
+        maybeOpen();
+      }, { threshold: 0 });
+      observer.observe(nextSection);
+    } else {
+      updateVisibility();
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    onCleanup(stop);
+  });
+
   return <div class="footer-offer">
     <h2>{props.title}</h2>
     <p>{props.description}</p>
     <button ref={trigger} type="button" class="button button-primary rounded" aria-haspopup="dialog"
-      onClick={() => { dialog.showModal(); close.focus(); }}>
+      onClick={() => openDialog('manual')}>
       {props.button}<Icon name="chevron-right" />
     </button>
     <dialog ref={dialog} id={props.id} class="offer-dialog rounded" aria-labelledby={`${props.id}-title`}
       onClick={event => { if (event.target === dialog) dialog.close(); }}
-      onClose={() => { props.onClose?.(); if (!dialog.open) trigger.focus({ preventScroll: true }); }}>
+      onClose={() => {
+        const target = returnFocus;
+        returnFocus = undefined;
+        props.onClose?.();
+        if (!dialog.open && target?.isConnected) target.focus({ preventScroll: true });
+      }}>
       <div class="offer-dialog-layout">
         <div class="offer-dialog-summary">
           <span class="offer-dialog-amount">{props.amount}</span>
           <p class="offer-dialog-headline">{props.headline}</p>
-          <p>{props.details}</p>
+          <p class="offer-dialog-details">{props.details}</p>
         </div>
         <div class="offer-dialog-content">
           <div class="dialog-head">
@@ -93,6 +177,7 @@ function FirstCleanOffer() {
       });
       const data = await response.json() as { accepted?: boolean; preview?: boolean; message?: string };
       if (response.ok && data.accepted) {
+        suppressFirstCleanOffer();
         verification.clear();
         latest = undefined;
         setReceipt(data.preview ? 'preview' : 'sent');
@@ -113,7 +198,7 @@ function FirstCleanOffer() {
 
   return <FooterOffer id="first-clean-offer" title="Get 10% Off" description="First-clean discount for new clients."
     button="Claim Offer" amount="10%" headline="Off Your First Clean" details="For new Premier Finish Cleaning clients."
-    dialogTitle="Unlock Your Discount" onClose={verification.clear}>
+    dialogTitle="Unlock Your Discount" autoOpenAfterHero onClose={() => { verification.clear(); suppressFirstCleanOffer(); }}>
     <Show when={!receipt()} fallback={<p class="offer-receipt" role="status" tabindex="-1">{receipt() === 'preview'
       ? 'Preview request accepted. No email was sent.' : 'Check your inbox for your 10% off code and booking link.'}</p>}>
       <p>Enter your details and we’ll email your discount code and booking link.</p>

@@ -57,7 +57,8 @@
   .service-related-row a { justify-self: start; text-align: left; }
 }
 
-.service-page-details { background: var(--color-charcoal); color: white; }
+.service-page-details { overflow: hidden; background: var(--color-charcoal); color: white; }
+.service-page-details > .shell { position: relative; }
 .service-page-details .service-card { background: white; color: var(--color-charcoal); }
 
 .service-faq-item { border-top: 1px solid var(--color-slate-light); }

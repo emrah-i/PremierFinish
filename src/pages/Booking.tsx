@@ -29,5 +29,9 @@ export function MyBookings() {
       <p>Sign in to BookingKoala to view and manage your appointments.</p>
       <a class="button button-primary rounded" href={url()}>Sign in to BookingKoala</a>
     </>}</Show>
+    <aside class="booking-referral rounded" aria-labelledby="booking-referral-title">
+      <h2 id="booking-referral-title">Refer a Friend</h2>
+      <p><strong>Give $25, Get $25.</strong> Share your referral link and you’ll each earn cleaning credit after completing a qualifying booking.</p>
+    </aside>
   </main>;
 }
