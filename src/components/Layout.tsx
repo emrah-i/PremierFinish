@@ -8,10 +8,12 @@ import FooterOffers from './FooterOffers';
 import { Icon } from './Icon';
 
 const footerNavigation = [
-  { label: 'Home', href: '/' },
+  { label: 'Available Services', href: '/#services' },
   { label: 'Service Standards', href: '/#why-choose-us' },
   { label: 'Our Process', href: '/#process' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Reviews', href: '/#customer-reviews' },
+  { label: 'About Us', href: '/about' },
+  { label: 'Contact Us', href: '/contact' },
 ];
 
 const socialLinks = [

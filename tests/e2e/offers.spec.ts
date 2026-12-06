@@ -19,6 +19,7 @@ test('opens both footer offers and dismisses them with focus restored', async ({
   const footer = page.getByRole('contentinfo');
   const discount = footer.getByRole('button', { name: 'Claim Offer' });
   const referral = footer.getByRole('button', { name: 'Refer a Friend' });
+  await expect(footer.getByRole('paragraph').and(footer.getByText('Give $25, Get $25', { exact: true }))).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(discount).toHaveCSS('background-color', 'rgb(96, 181, 245)');
   await expect(referral).toHaveCSS('background-color', 'rgb(96, 181, 245)');

@@ -228,7 +228,7 @@ function FirstCleanOffer() {
 export default function FooterOffers() {
   return <div class="footer-offers">
     <FirstCleanOffer />
-    <FooterOffer id="friend-offer" title="Refer a Friend" description="Give $25, Get $25."
+    <FooterOffer id="friend-offer" title="Refer a Friend" description="Give $25, Get $25"
       button="Refer a Friend" amount="$25" headline="Give $25, Get $25" details="Earn cleaning credit when you refer a friend."
       dialogTitle="Share Your Referral Link">
       <p>Sign in to BookingKoala and share your personal referral link. After you and your friend each complete a qualifying booking, you’ll each earn $25 in cleaning credit.</p>

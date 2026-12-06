@@ -487,6 +487,28 @@ test('makes the hero review summary an interactive review-section link', async (
   await expect(page.locator('#customer-reviews')).toBeInViewport();
 });
 
+test('links footer Explore to the homepage sections and supporting pages in order', async ({ page }) => {
+  await page.goto('/services/standard-cleaning');
+  const explore = page.getByRole('contentinfo').locator('.footer-explore');
+  await expect(explore.getByRole('link')).toHaveText([
+    'Available Services', 'Service Standards', 'Our Process', 'Reviews', 'About Us', 'Contact Us',
+  ]);
+
+  for (const [label, id] of [['Available Services', 'services'], ['Reviews', 'customer-reviews']]) {
+    await explore.getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(`/#${id}`);
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+    await page.goto('/services/standard-cleaning');
+  }
+
+  for (const [label, path] of [['About Us', '/about'], ['Contact Us', '/contact']]) {
+    await explore.getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole('main').getByRole('heading', { name: label, level: 1 })).toBeVisible();
+    await page.goto('/services/standard-cleaning');
+  }
+});
+
 test('prioritizes above-fold images and lazily loads below-fold imagery', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.site-header .wordmark img')).toHaveAttribute('loading', 'eager');
