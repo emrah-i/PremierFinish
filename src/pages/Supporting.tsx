@@ -12,7 +12,7 @@ export function Contact() {
       <p>Send us a message about your cleaning needs or an existing booking.</p>
       <section aria-labelledby="contact-information-title">
         <h2 id="contact-information-title">Contact Information</h2>
-        <ContactLinks linkEmail={false} />
+        <ContactLinks />
       </section>
       <section class="contact-hours" aria-labelledby="contact-hours-title">
         <h2 id="contact-hours-title">Business Hours</h2>

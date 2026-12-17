@@ -209,10 +209,9 @@ test('centers desktop navigation and switches to the mobile menu below 1280 pixe
     await expect(header.getByRole('navigation', { name: 'Main navigation' })).toBeHidden();
   }
   const bookAction = header.locator('.mobile-booking-action');
-  await expect(header.locator('.call-fab')).toHaveCount(0);
   for (const width of [320, 599, 768, 1024, 1279, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    await expect(header.locator('.call-fab')).toHaveCount(0);
+    await expect(header.locator('.call-fab')).toBeVisible();
   }
   await expect(bookAction).toHaveAttribute('href', '/book-a-cleaning');
   await expect(bookAction.locator('svg[data-icon="calendar-check"]')).toHaveCount(1);
@@ -234,7 +233,6 @@ test('centers desktop navigation and switches to the mobile menu below 1280 pixe
   await expect(bookAction).toBeHidden();
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    await expect(header.locator('.call-fab')).toHaveCount(0);
     await expect(header.getByRole('button', { name: 'Open menu' })).toBeHidden();
     const nav = header.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav).toBeVisible();
@@ -939,7 +937,7 @@ test('keeps both header rows pinned without a scrollbar, booking banner, or cove
     const compact = width < 600;
     if (compact) await expect(topStrip.locator('.header-location')).toBeHidden();
     else await expect(topStrip.locator('.header-location')).toBeVisible();
-    const visibleItems = compact ? '.header-hours' : '.header-location, .header-hours';
+    const visibleItems = compact ? '.header-hours, .header-phone' : '.header-location, .header-hours, .header-phone';
     const iconCenterOffsets = await topStrip.locator(visibleItems).evaluateAll(items =>
       items.map(item => {
         const [icon, text] = Array.from(item.children, child => child.getBoundingClientRect());
@@ -950,23 +948,26 @@ test('keeps both header rows pinned without a scrollbar, booking banner, or cove
         };
       }),
     );
-    expect(iconCenterOffsets).toHaveLength(compact ? 1 : 2);
+    expect(iconCenterOffsets).toHaveLength(compact ? 2 : 3);
     expect(iconCenterOffsets.every(offset => offset.iconText <= 1 && offset.item <= 1), `${width}px banner alignment`).toBe(true);
     if (width < 1280) {
       const items = await Promise.all([
         ...(!compact ? [topStrip.locator('.header-location').boundingBox()] : []),
         topStrip.locator('.header-hours').boundingBox(),
+        topStrip.locator('.header-phone').boundingBox(),
       ]);
       expect(Math.max(...items.map(item => item!.y)) - Math.min(...items.map(item => item!.y)), `${width}px contact row`).toBeLessThan(1);
       for (let index = 1; index < items.length; index += 1) {
         expect(items[index - 1]!.x + items[index - 1]!.width, `${width}px contact order`).toBeLessThan(items[index]!.x);
       }
     }
-    const [inner, hours] = await Promise.all([
+    const [inner, hours, phone] = await Promise.all([
       topStrip.locator('.contact-strip-inner').boundingBox(),
       topStrip.locator('.header-hours').boundingBox(),
+      topStrip.locator('.header-phone').boundingBox(),
     ]);
-    expect(Math.abs(hours!.x + hours!.width - (inner!.x + inner!.width)), `${width}px hours alignment`).toBeLessThan(1);
+    expect(Math.abs(phone!.x + phone!.width - (inner!.x + inner!.width)), `${width}px phone alignment`).toBeLessThan(1);
+    if (width >= 1280) expect(Math.abs(hours!.x + hours!.width / 2 - width / 2)).toBeLessThan(1);
   }
   await expect(topStrip.locator('.header-location > svg')).toHaveCSS('padding-bottom', '0.5px');
   await expect(topStrip.locator('.header-hours > svg')).toHaveCSS('padding-bottom', '0.5px');
@@ -1053,7 +1054,18 @@ test('animates the Contact underlines and brightens action buttons with a glow',
   }
   await expect(main.getByRole('link', { name: 'Book Online' })).toHaveCSS('font-weight', '700');
   await expect(main.getByText('support@premierfinishcleaning.com', { exact: true })).toBeVisible();
-  await expect(main.locator('a[href="mailto:support@premierfinishcleaning.com"]')).toHaveCount(0);
+  for (const link of await page.locator('a[href^="tel:"]:has(.animated-underline), main a[href^="mailto:"]').all()) {
+    const underline = link.locator('.animated-underline');
+    const expanded = () => underline.evaluate(el => Math.abs(parseFloat(getComputedStyle(el, '::after').width) - el.getBoundingClientRect().width) < 1);
+    await link.hover();
+    await expect.poll(expanded).toBe(true);
+    await page.mouse.move(0, 0);
+    await expect.poll(expanded).toBe(false);
+    await page.keyboard.press('Tab');
+    await link.focus();
+    await expect.poll(expanded).toBe(true);
+    await link.blur();
+  }
   const submit = main.getByRole('button', { name: 'Send Message' });
   await expect(submit).toHaveCSS('background-color', 'rgb(96, 181, 245)');
   await expect(submit).toHaveCSS('transition-duration', '0.125s');

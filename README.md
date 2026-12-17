@@ -40,7 +40,7 @@ Before production:
 3. Confirm `EMAIL_FROM` and `LEAD_EMAIL` in `wrangler.json`.
 4. Optionally set `PREMIER_FINISH_ANALYTICS_TOKEN` in the build environment for cookie-free Cloudflare Web Analytics.
 
-The public business phone is intentionally hidden until a real number is available. To restore it, set `phone` in `src/content/site.json`, then restore the commented `CompanyPhone` and `call-fab` elements in `src/components/Layout.tsx`.
+Set `phone` in `src/content/site.json` to update the sticky banner, floating call button, footer, Contact Us page, and business structured data.
 
 The in-page estimate forms still submit to `POST /api/booking-requests`. It sends a business lead and a separate customer acknowledgment using a stable idempotency key. No database is used.
 

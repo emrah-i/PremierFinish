@@ -258,7 +258,7 @@ test('provides the same six services in the mobile menu', async ({ page, isMobil
   )).toBeLessThan(1);
   await page.setViewportSize({ width: 390, height: 820 });
   await expect(bookNow).toBeHidden();
-  await expect(header.getByRole('link', { name: 'Call Now', exact: true })).toHaveCount(0);
+  await expect(header.getByRole('link', { name: 'Call Now', exact: true })).toHaveAttribute('href', 'tel:+13012001859');
   await header.getByRole('button', { name: 'Open menu' }).click();
   const nav = header.getByRole('navigation', { name: 'Mobile navigation' });
   await expect(nav).toBeVisible();
@@ -631,9 +631,11 @@ test('uses Montgomery County business details and Contact message language', asy
   await page.goto('/contact');
   const main = page.getByRole('main');
   await expect(main).toContainText('Montgomery County, MD');
-  await expect(main).not.toContainText('(240) 555-0142');
+  for (const area of [page.getByRole('banner'), main, page.getByRole('contentinfo')]) {
+    await expect(area.getByRole('link', { name: '(301) 200-1859', exact: true })).toHaveAttribute('href', 'tel:+13012001859');
+  }
   await expect(main).toContainText('support@premierfinishcleaning.com');
-  await expect(main.locator('a[href="mailto:support@premierfinishcleaning.com"]')).toHaveCount(0);
+  await expect(main.locator('a[href="mailto:support@premierfinishcleaning.com"]')).toBeVisible();
   await expect(main).toContainText(/Monday-Saturday|Mon-Sat/i);
   await expect(main).toContainText('9 AM-6 PM');
   await expect(main).not.toContainText('Montgomery County residential cleaning');
@@ -656,7 +658,6 @@ test('renders the approved footer identity and generic social destinations', asy
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
   await expect(footer).toContainText('Premier Finish Cleaning');
-  await expect(footer.locator('a[href^="tel:"]')).toHaveCount(0);
   await expect(footer.locator('a[href^="/service-areas/"]')).toHaveCount(0);
   await expect(footer.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
     'href',

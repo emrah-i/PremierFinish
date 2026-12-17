@@ -22,10 +22,6 @@ const socialLinks = [
 ] as const;
 
 const primaryArea = site.serviceAreas[0];
-// Restore the placeholder fallback only after replacing it with the real public number.
-// const companyPhone = site.phone || (site.phonePlaceholder ? '(240) 555-0142' : '');
-const companyPhone = site.phone;
-const displayedPhoneHref = companyPhone ? `tel:${companyPhone.replace(/[^+\d]/g, '')}` : undefined;
 const companyPhoneHref = site.phone && !site.phonePlaceholder ? `tel:${site.phone.replace(/[^+\d]/g, '')}` : undefined;
 
 export function ServiceAreaList() {
@@ -43,12 +39,9 @@ function Wordmark(props: { inverse?: boolean }) {
   </a>;
 }
 
-function CompanyPhone(props: { class?: string; linkDisplayedNumber?: boolean }) {
-  const href = () => companyPhoneHref ?? (props.linkDisplayedNumber ? displayedPhoneHref : undefined);
-  return <Show when={href()} fallback={<Show when={companyPhone}>
-    <span class={props.class}><Icon name="phone" /><span>{companyPhone}</span></span>
-  </Show>}>
-    {href => <a class={props.class} href={href()}><Icon name="phone" /><span class="animated-underline">{companyPhone}</span></a>}
+function CompanyPhone(props: { class?: string }) {
+  return <Show when={companyPhoneHref}>
+    {href => <a class={props.class} href={href()}><Icon name="phone" /><span class="animated-underline">{site.phone.replace(/^\+1\s*/, '')}</span></a>}
   </Show>;
 }
 
@@ -64,22 +57,19 @@ function HeaderHours(props: { timeZone: string }) {
     <span>
       <span>{`Mon-Sat ${site.businessHours['Monday-Saturday']}`}</span>{' '}
       <span>{props.timeZone}</span>
+      <span class="compact-hours">{`Mon–Sat ${site.businessHours['Monday-Saturday'].replaceAll(' ', '')} ET`}</span>
     </span>
   </span>;
 }
 
-export function ContactLinks(props: { linkEmail?: boolean; linkPhone?: boolean } = {}) {
+export function ContactLinks() {
   const domainStart = site.email.indexOf('@') + 1;
-  const emailText = () => <><span>{site.email.slice(0, domainStart)}<wbr />{site.email.slice(domainStart)}</span></>;
   return <div class="contact-links">
-    {/* Restore when the public business phone number is configured. */}
-    {/* <CompanyPhone linkDisplayedNumber={props.linkPhone} /> */}
+    <CompanyPhone />
     <Show when={site.email}>
-      <Show when={props.linkEmail !== false} fallback={<span class="contact-email"><Icon name="mail" />{emailText()}</span>}>
-        <a class="contact-email" href={`mailto:${site.email}`} aria-label={site.email}>
-          <Icon name="mail" /><span class="animated-underline">{emailText()}</span>
-        </a>
-      </Show>
+      <a class="contact-email" href={`mailto:${site.email}`} aria-label={site.email}>
+        <Icon name="mail" /><span class="animated-underline">{site.email.slice(0, domainStart)}<wbr />{site.email.slice(domainStart)}</span>
+      </a>
     </Show>
     <span><Icon name="pin" />{site.address}</span>
   </div>;
@@ -230,8 +220,7 @@ export function Header(props: { path: string }) {
       <div class="shell contact-strip-inner">
         <HeaderLocation />
         <HeaderHours timeZone={timeZoneLabel()} />
-        {/* Restore when the public business phone number is configured. */}
-        {/* <CompanyPhone class="header-phone" /> */}
+        <CompanyPhone class="header-phone" />
       </div>
     </div>
     <div class="shell header-inner">
@@ -248,11 +237,11 @@ export function Header(props: { path: string }) {
       <button ref={menuButton} class="menu-toggle rounded" type="button" aria-label={menu() ? 'Close menu' : 'Open menu'}
         aria-expanded={menu()} aria-controls="mobile-navigation" onClick={toggleMenu}><Icon name={menu() ? 'close' : 'menu'} /></button>
     </div>
-    {/* Restore when the public business phone number is configured.
-    <a class="call-fab button button-primary" href={displayedPhoneHref ?? '/contact'} aria-label="Call Now">
-      <Icon name="phone" size={20} />
-    </a>
-    */}
+    <Show when={companyPhoneHref}>
+      {href => <a class="call-fab button button-primary" href={href()} aria-label="Call Now">
+        <Icon name="phone" size={20} />
+      </a>}
+    </Show>
     <nav id="mobile-navigation" class="mobile-nav shell" aria-label="Mobile navigation" data-open={menu() ? '' : undefined} inert={!menu()}>
       <HeaderLinks path={props.path} variant="mobile" visible={menu()} />
     </nav>
@@ -288,7 +277,7 @@ export function Footer() {
         <div class="footer-brand"><Wordmark inverse /><p>{site.tagline}</p><BookingLink /></div>
         <div class="footer-explore"><h2>Explore</h2><ul><For each={footerNavigation}>{item => <li><a class="animated-underline" href={item.href}>{item.label}</a></li>}</For></ul></div>
         <div class="footer-services"><h2>Services</h2><ul><For each={serviceRoutes}>{item => <li><a class="animated-underline" href={item.href}>{item.navLabel}</a></li>}</For></ul></div>
-        <div class="footer-contact"><h2>Get in Touch</h2><ContactLinks linkPhone /></div>
+        <div class="footer-contact"><h2>Get in Touch</h2><ContactLinks /></div>
         <FooterOffers />
       </div>
       <div ref={bottom} class="footer-bottom">
