@@ -2,6 +2,7 @@ import { createEffect, createSignal, For, onCleanup, onMount, Show } from 'solid
 import { site } from '../shared/content';
 import { bookingKoala, bookingPath, myBookingsPath } from '../shared/booking';
 import { communityRoutes } from '../shared/service-areas';
+import { industryRoutes } from '../shared/industry-routes';
 import { serviceRoutes } from '../shared/service-routes';
 import BookingLink from './BookingLink';
 import FooterOffers from './FooterOffers';
@@ -9,7 +10,7 @@ import { Icon } from './Icon';
 
 const footerNavigation = [
   { label: 'Available Services', href: '/#services' },
-  { label: 'Service Standards', href: '/#why-choose-us' },
+  { label: 'Who We Serve', href: '/#why-choose-us' },
   { label: 'Our Process', href: '/#process' },
   { label: 'Reviews', href: '/#customer-reviews' },
   { label: 'About Us', href: '/about' },
@@ -17,8 +18,8 @@ const footerNavigation = [
 ];
 
 const socialLinks = [
-  { name: 'Facebook', icon: 'facebook', href: 'https://www.facebook.com/' },
-  { name: 'Instagram', icon: 'instagram', href: 'https://www.instagram.com/' },
+  { name: 'Facebook', icon: 'facebook', href: site.reviews.facebookUrl },
+  { name: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/company/premier-finish-cleaning/home/?viewAsMember=true' },
 ] as const;
 
 const primaryArea = site.serviceAreas[0];
@@ -86,27 +87,27 @@ export function useBusinessHoursTimeZone(timeZoneName: 'short' | 'long' = 'short
 }
 
 type NavigationItem = { href: string; label: string };
-type DropdownId = 'services' | 'service-areas';
-const navigationDropdowns = [
-  { id: 'services', label: 'Services', links: serviceRoutes.map(service => ({ href: service.href, label: service.navLabel })) },
-  { id: 'service-areas', label: 'Service Areas', links: communityRoutes.map(community => ({ href: community.href, label: community.label })) },
-] satisfies { id: DropdownId; label: string; links: NavigationItem[] }[];
+type DropdownId = 'services' | 'industries' | 'service-areas';
+const servicesDropdown = { id: 'services', label: 'Services', links: serviceRoutes.map(service => ({ href: service.href, label: service.navLabel })) } as const;
+const industriesDropdown = { id: 'industries', label: 'Who We Serve', links: industryRoutes } as const;
+const serviceAreasDropdown = { id: 'service-areas', label: 'Service Areas', links: communityRoutes.map(community => ({ href: community.href, label: community.label })) } as const;
 
 function HeaderLinks(props: { path: string; variant: 'desktop' | 'mobile'; visible?: boolean }) {
   const [open, setOpen] = createSignal<DropdownId>();
   const accountHref = bookingKoala.customerLoginUrl ?? myBookingsPath;
-  const lastDropdownActivation: Record<DropdownId, number> = { services: -Infinity, 'service-areas': -Infinity };
+  const lastDropdownActivation: Record<DropdownId, number> = { services: -Infinity, industries: -Infinity, 'service-areas': -Infinity };
 
   createEffect(() => {
     if (props.variant === 'mobile' && !props.visible) {
       setOpen(undefined);
       lastDropdownActivation.services = -Infinity;
+      lastDropdownActivation.industries = -Infinity;
       lastDropdownActivation['service-areas'] = -Infinity;
     }
   });
 
-  function NavLink(link: NavigationItem & { currentPath?: string; booking?: boolean }) {
-    return <a class="navigation-link" classList={{ 'nav-booking-text': link.booking }} href={link.href} aria-current={props.path === (link.currentPath ?? link.href) ? 'page' : undefined}><span class="animated-underline">{link.label}</span></a>;
+  function NavLink(link: NavigationItem & { currentPath?: string }) {
+    return <a class="navigation-link" href={link.href} aria-current={props.path === (link.currentPath ?? link.href) ? 'page' : undefined}><span class="animated-underline">{link.label}</span></a>;
   }
 
   function toggleDropdown(id: DropdownId) {
@@ -119,7 +120,7 @@ function HeaderLinks(props: { path: string; variant: 'desktop' | 'mobile'; visib
     });
   }
 
-  function Dropdown(dropdown: (typeof navigationDropdowns)[number]) {
+  function Dropdown(dropdown: { id: DropdownId; label: string; links: readonly NavigationItem[] }) {
     let root!: HTMLDivElement;
     let trigger!: HTMLButtonElement;
     let panel!: HTMLDivElement;
@@ -172,8 +173,9 @@ function HeaderLinks(props: { path: string; variant: 'desktop' | 'mobile'; visib
 
   return <>
     <NavLink label="Home" href="/" />
-    <For each={navigationDropdowns}>{dropdown => <Dropdown {...dropdown} />}</For>
-    <NavLink label="Book a Cleaning" href={bookingPath} booking />
+    <Dropdown {...servicesDropdown} />
+    <Dropdown {...industriesDropdown} />
+    <Dropdown {...serviceAreasDropdown} />
     <NavLink label="My Bookings" href={accountHref} currentPath={myBookingsPath} />
     <NavLink label="About Us" href="/about" />
     <NavLink label="Contact Us" href="/contact" />
@@ -203,7 +205,6 @@ export function Header(props: { path: string }) {
       setMenu(false);
       const equivalent = dropdown
         ? header.querySelector<HTMLButtonElement>(`.desktop-nav [data-dropdown="${dropdown}"] button`)
-        : focused?.classList.contains('nav-booking') ? header.querySelector<HTMLElement>('.header-booking-action')
         : Array.from(header.querySelectorAll<HTMLAnchorElement>('.desktop-nav a')).find(link => link.href === focused?.closest('a')?.href);
       (equivalent ?? header.querySelector<HTMLElement>('.wordmark'))?.focus({ preventScroll: true });
     };
@@ -228,12 +229,7 @@ export function Header(props: { path: string }) {
       <nav aria-label="Main navigation" class="desktop-nav">
         <HeaderLinks path={props.path} variant="desktop" />
       </nav>
-      <BookingLink class="nav-booking header-booking-action" current={props.path === bookingPath} />
-      <div class="mobile-header-actions">
-        <BookingLink class="mobile-booking-action" icon="calendar-check" current={props.path === bookingPath}>
-          <span>Book Now</span>
-        </BookingLink>
-      </div>
+      <BookingLink class="header-booking-action" current={props.path === bookingPath} />
       <button ref={menuButton} class="menu-toggle rounded" type="button" aria-label={menu() ? 'Close menu' : 'Open menu'}
         aria-expanded={menu()} aria-controls="mobile-navigation" onClick={toggleMenu}><Icon name={menu() ? 'close' : 'menu'} /></button>
     </div>
@@ -248,29 +244,7 @@ export function Header(props: { path: string }) {
   </header>;
 }
 
-export function Footer() {
-  let bottom!: HTMLDivElement;
-
-  onMount(() => {
-    const groups = Array.from(bottom.children) as HTMLElement[];
-    const updateRows = () => {
-      const centers = groups.map(group => group.offsetTop + group.offsetHeight / 2);
-      groups.forEach((group, index) => group.toggleAttribute('data-solo-row',
-        centers.every((center, other) => other === index || Math.abs(center - centers[index]) > 1)));
-    };
-    let frame: number | undefined;
-    const resize = new ResizeObserver(() => {
-      frame ??= requestAnimationFrame(() => { frame = undefined; updateRows(); });
-    });
-    resize.observe(bottom);
-    groups.forEach(group => resize.observe(group));
-    updateRows();
-    onCleanup(() => {
-      resize.disconnect();
-      if (frame !== undefined) cancelAnimationFrame(frame);
-    });
-  });
-
+export function Footer(props: { registerOfferOpener: (open: (trigger: HTMLButtonElement) => void) => void }) {
   return <footer class="site-footer">
     <div class="shell" data-reveal-group="" data-reveal-children="">
       <div class="footer-main">
@@ -278,14 +252,14 @@ export function Footer() {
         <div class="footer-explore"><h2>Explore</h2><ul><For each={footerNavigation}>{item => <li><a class="animated-underline" href={item.href}>{item.label}</a></li>}</For></ul></div>
         <div class="footer-services"><h2>Services</h2><ul><For each={serviceRoutes}>{item => <li><a class="animated-underline" href={item.href}>{item.navLabel}</a></li>}</For></ul></div>
         <div class="footer-contact"><h2>Get in Touch</h2><ContactLinks /></div>
-        <FooterOffers />
+        <FooterOffers registerOpener={props.registerOfferOpener} />
       </div>
-      <div ref={bottom} class="footer-bottom">
+      <div class="footer-bottom">
         <span>© {new Date().getUTCFullYear()} {site.legalName || site.businessName}</span>
-        <div><a class="animated-underline" href="/privacy">Privacy Policy</a><a class="animated-underline" href="/terms">Terms and Conditions</a></div>
         <div class="footer-social">
           <For each={socialLinks}>{link => <a href={link.href} target="_blank" rel="noopener" aria-label={link.name}><Icon name={link.icon} /></a>}</For>
         </div>
+        <div class="footer-legal"><a class="animated-underline" href="/privacy">Privacy Policy</a><a class="animated-underline" href="/terms">Terms and Conditions</a></div>
       </div>
     </div>
   </footer>;

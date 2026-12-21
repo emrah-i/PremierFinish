@@ -24,3 +24,14 @@ dialog[open][data-reveal-on-open] {
   }
 }
 
+:is(.section-head, .service-panel-heading)[data-reveal] .natural-underline::after {
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.section-head, .service-panel-heading)[data-reveal="ready"] .natural-underline::after { transform: scaleX(0); }
+  :is(.section-head, .service-panel-heading):is([data-reveal="running"], [data-reveal="done"]) .natural-underline::after {
+    transform: scaleX(1);
+    transition: transform 420ms ease-out 500ms;
+  }
+}
+

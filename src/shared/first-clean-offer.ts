@@ -3,7 +3,7 @@ import { isRequestKey, normalizeFields, validateFields } from './estimates';
 export const firstCleanOfferPath = '/api/first-clean-offer';
 export const firstCleanOfferAction = 'first-clean-offer';
 
-const fields = ['name', 'email', 'phone', 'zip', 'category', 'key', 'token', 'website'];
+const fields = ['name', 'organization', 'email', 'phone', 'zip', 'propertyType', 'category', 'key', 'token', 'website'];
 
 export function validateFirstCleanOffer(value: unknown) {
   const invalid = { ok: false, message: 'Send a valid offer request.' } as const;
@@ -16,9 +16,9 @@ export function validateFirstCleanOffer(value: unknown) {
   if (!isRequestKey(key) || token.length > 2048) return invalid;
 
   const data = normalizeFields(input);
-  const { name, email, phone, zip, category } = data;
-  const errors = validateFields(data, true);
-  const error = errors.name ?? errors.email ?? errors.phone ?? errors.zip ?? errors.category;
+  const { name, email, phone, zip, propertyType, category } = data;
+  const errors = validateFields(data, false, true);
+  const error = errors.name ?? errors.organization ?? errors.email ?? errors.phone ?? errors.zip ?? errors.propertyType ?? errors.category;
   if (error) return { ok: false, message: error } as const;
-  return { ok: true, data: { name, email, phone, zip, category, key, token } } as const;
+  return { ok: true, data: { name, email, phone, zip, propertyType, category, key, token } } as const;
 }

@@ -20,6 +20,7 @@ const booking = {
   phone: '240-555-0142',
   zip: '20850',
   category: 'standard',
+  propertyType: 'residential-cleaning',
   description: '',
   disclosureVersion,
   token: 'private-verification-token',
@@ -62,6 +63,7 @@ it('sends an internal estimate request and a separate customer acknowledgment', 
     booking.phone,
     booking.zip,
     'Standard Cleaning',
+    'Property type: Homes & Residential Buildings',
     'Manual review',
   ]) {
     expect(lead.text).toContain(value);

@@ -1,6 +1,56 @@
 .footer-offers { display: grid; align-content: start; gap: 22px; }
 .footer-offer > p { color: var(--color-slate-light); font-size: .91rem; white-space: nowrap; }
 .footer-offer > .button { width: 10.5rem; min-height: 44px; margin-top: 10px; white-space: nowrap; }
+.site-footer .footer-offer-referral > .button { width: fit-content; max-width: 100%; gap: 12px; padding-inline: 18px; white-space: normal; }
+
+.first-clean-pill {
+  --pill-edge: clamp(16px, 2.2vw, 28px);
+  --pill-expanded-width: min(16.5rem, calc(100vw - var(--pill-edge) * 2 - 64px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  --pill-reveal-delay: 60ms;
+  position: fixed;
+  z-index: 3;
+  left: calc(var(--pill-edge) + env(safe-area-inset-left));
+  bottom: calc(var(--pill-edge) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 52px;
+  max-width: var(--pill-expanded-width);
+  height: 52px;
+  overflow: hidden;
+  padding-inline: 16px;
+  border-radius: 9999px;
+  background: var(--color-charcoal);
+  color: white;
+  box-shadow: 0 8px 28px #061d3c40;
+  font-size: .875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: width 250ms ease-out;
+}
+.first-clean-pill svg { flex: none; }
+.first-clean-pill-deal {
+  flex: 0 0 calc(var(--pill-expanded-width) - 62px);
+  line-height: 1.2;
+  white-space: normal;
+  opacity: 0;
+  transition: opacity 190ms ease-out;
+}
+.first-clean-pill-compact { display: none; }
+.first-clean-pill:focus-visible { width: var(--pill-expanded-width); }
+.first-clean-pill:focus-visible .first-clean-pill-deal { opacity: 1; transition-delay: var(--pill-reveal-delay); }
+@media (hover: hover) {
+  .first-clean-pill:hover { width: var(--pill-expanded-width); }
+  .first-clean-pill:hover .first-clean-pill-deal { opacity: 1; transition-delay: var(--pill-reveal-delay); }
+}
+@media (hover: none) {
+  .first-clean-pill, .first-clean-pill:focus-visible { width: 7.75rem; }
+  .first-clean-pill-deal { display: none; }
+  .first-clean-pill-compact { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .first-clean-pill { --pill-reveal-delay: 0ms; }
+}
 
 .offer-dialog {
   position: fixed;
@@ -30,6 +80,7 @@
 .offer-dialog .button { display: flex; box-sizing: border-box; width: auto; max-width: none; min-width: 0; font-size: 1rem; white-space: normal; }
 .offer-form .button { width: 100%; margin-top: 14px; }
 .offer-actions { display: grid; min-width: 0; }
+#friend-offer .offer-actions > .button { gap: 12px; padding-inline: 18px; }
 .offer-dismiss {
   display: flex;
   align-items: center;

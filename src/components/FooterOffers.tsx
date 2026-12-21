@@ -2,13 +2,15 @@ import { createSignal, For, onCleanup, onMount, Show, type ParentProps } from 's
 import { cancelModal, closeModal } from '../lib/modal';
 import { bookingKoala, myBookingsPath } from '../shared/booking';
 import { displayedCategories, site } from '../shared/content';
-import { normalizeFields } from '../shared/estimates';
+import { normalizeFields, propertyTypes } from '../shared/estimates';
 import { firstCleanOfferAction, firstCleanOfferPath } from '../shared/first-clean-offer';
-import { customerFieldConfig, servicePlaceholder } from './estimate/form-fields';
+import { customerFieldRows, organizationExample, servicePlaceholder } from './estimate/form-fields';
 import { rememberPhoneEdit, updatePhoneInput } from './estimate/phone';
 import { createTurnstile } from './estimate/Turnstile';
 import { Icon } from './Icon';
 import './footer-offers.css';
+
+type RegisterOfferOpener = (open: (trigger: HTMLButtonElement) => void) => void;
 
 type OfferProps = ParentProps<{
   id: string;
@@ -20,6 +22,7 @@ type OfferProps = ParentProps<{
   details: string;
   dialogTitle: string;
   autoOpenAfterHero?: boolean;
+  registerOpener?: RegisterOfferOpener;
   onClose?: () => void;
 }>;
 
@@ -47,10 +50,10 @@ function FooterOffer(props: OfferProps) {
   let title!: HTMLHeadingElement;
   let returnFocus: HTMLElement | undefined;
 
-  function openDialog(source: 'manual' | 'automatic') {
+  function openDialog(source: 'manual' | 'automatic', opener = trigger) {
     if (dialog.open) return;
     const active = document.activeElement;
-    returnFocus = source === 'manual' ? trigger
+    returnFocus = source === 'manual' ? opener
       : active instanceof HTMLElement && active !== document.body ? active : undefined;
     const initialFocus = source === 'automatic'
       ? dialog.querySelector<HTMLInputElement>('input[name="name"]:enabled') ?? title
@@ -62,9 +65,10 @@ function FooterOffer(props: OfferProps) {
   }
 
   onMount(() => {
+    props.registerOpener?.(opener => openDialog('manual', opener));
     if (!props.autoOpenAfterHero || hasStorageItem('localStorage', firstCleanOfferDismissedKey)
       || hasStorageItem('sessionStorage', firstCleanOfferShownKey)) return;
-    const hero = document.querySelector<HTMLElement>('main > .hero');
+    const hero = document.querySelector<HTMLElement>('main > .hero:not([data-commercial])');
     if (!hero) return;
     const header = document.querySelector('.site-header');
 
@@ -86,7 +90,7 @@ function FooterOffer(props: OfferProps) {
     onCleanup(stop);
   });
 
-  return <div class="footer-offer">
+  return <div class="footer-offer" classList={{ 'footer-offer-referral': props.id === 'friend-offer' }}>
     <h2>{props.title}</h2>
     <p>{props.description}</p>
     <button ref={trigger} type="button" class="button button-primary rounded" aria-haspopup="dialog"
@@ -124,7 +128,7 @@ function dismissOffer(event: MouseEvent) {
   if (dialog) closeModal(dialog);
 }
 
-function FirstCleanOffer() {
+function FirstCleanOffer(props: { registerOpener?: RegisterOfferOpener }) {
   let challenge!: HTMLDivElement;
   let phoneInput!: HTMLInputElement;
   let latest: { key: string; fingerprint: string } | undefined;
@@ -133,6 +137,7 @@ function FirstCleanOffer() {
   const [receipt, setReceipt] = createSignal<'sent' | 'preview'>();
   const [message, setMessage] = createSignal('');
   const [unavailable, setUnavailable] = createSignal(false);
+  const [selectedService, setSelectedService] = createSignal('');
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -148,8 +153,8 @@ function FirstCleanOffer() {
     }
 
     const input = new FormData(form);
-    const { name, email, phone, zip, category } = normalizeFields(Object.fromEntries(input));
-    const details = { name, email, phone, zip, category };
+    const { name, organization, email, phone, zip, propertyType, category } = normalizeFields(Object.fromEntries(input));
+    const details = { name, organization, email, phone, zip, propertyType, category };
     const fingerprint = JSON.stringify(details);
     if (latest?.fingerprint !== fingerprint) latest = { key: crypto.randomUUID(), fingerprint };
     setPending(true);
@@ -180,32 +185,45 @@ function FirstCleanOffer() {
   }
 
   return <FooterOffer id="first-clean-offer" title="Get 10% Off" description="First-clean discount for new clients."
-    button="Claim Offer" amount="10%" headline="Off Your First Clean" details="For new Premier Finish Cleaning clients."
-    dialogTitle="Unlock Your Discount" autoOpenAfterHero onClose={() => { verification.clear(); suppressFirstCleanOffer(); }}>
+    button="Claim Offer" amount="10%" headline="Off Your First Clean" details="Exclusive cleaning offers for new clients."
+    dialogTitle="Unlock Your Discount" autoOpenAfterHero registerOpener={props.registerOpener}
+    onClose={() => { verification.clear(); suppressFirstCleanOffer(); }}>
     <Show when={!receipt()} fallback={<p class="offer-receipt" role="status" tabindex="-1">{receipt() === 'preview'
       ? 'Preview request accepted. No email was sent.' : 'Check your inbox for your 10% off code and booking link.'}</p>}>
       <p>Enter your details and we’ll email your discount code and booking link.</p>
       <form class="offer-form" method="post" action={firstCleanOfferPath} aria-label="First-clean discount"
         onSubmit={submit} onFocusIn={verification.start} aria-busy={pending()}>
-        <div class="dialog-fields">
-          <For each={customerFieldConfig}>{field => <div class="dialog-field" classList={{ 'dialog-field-full': field.full }}>
-            <label for={`offer-${field.name}`}>{field.label}</label>
-            <input ref={input => { if (field.name === 'phone') phoneInput = input; }} class="rounded"
-              id={`offer-${field.name}`} name={field.name} type={field.type} autocomplete={field.autocomplete}
-              maxlength={field.maxlength} required pattern={field.name === 'zip' ? '[0-9]{5}' : undefined}
-              inputmode={field.name === 'zip' ? 'numeric' : undefined} placeholder={field.placeholder}
-              onBeforeInput={field.name === 'phone' ? rememberPhoneEdit : undefined}
-              onChange={field.name === 'phone' ? event => updatePhoneInput(phoneInput, event) : undefined}
-              onPaste={field.name === 'phone' ? event => updatePhoneInput(phoneInput, event) : undefined}
-              onInput={field.name === 'phone' ? event => updatePhoneInput(phoneInput, event) : undefined} />
-          </div>}</For>
-          <div class="dialog-field">
-            <label for="offer-category">Cleaning Service</label>
-            <select class="rounded" id="offer-category" name="category" required>
-              <option value="">{servicePlaceholder}</option>
-              <For each={displayedCategories}>{item => <option value={item.id}>{item.name}</option>}</For>
-              <option value="other">Other</option>
-            </select>
+        <div class="dialog-fields estimate-fields">
+          {customerFieldRows.map(row => <div class="estimate-field-row">
+            {row.map(field => <div class="dialog-field" classList={{ 'estimate-zip-field': field.name === 'zip' }}>
+              <label for={`offer-${field.name}`}>{field.label}</label>
+              <input ref={input => { if (field.name === 'phone') phoneInput = input; }} class="rounded"
+                id={`offer-${field.name}`} name={field.name} type={field.type} autocomplete={field.autocomplete}
+                maxlength={field.maxlength} required={field.name !== 'organization'} pattern={field.name === 'zip' ? '[0-9]{5}' : undefined}
+                inputmode={field.name === 'zip' ? 'numeric' : undefined}
+                placeholder={field.name === 'organization' ? organizationExample(selectedService()) : field.placeholder}
+                onBeforeInput={field.name === 'phone' ? rememberPhoneEdit : undefined}
+                onChange={field.name === 'phone' ? event => updatePhoneInput(phoneInput, event) : undefined}
+                onPaste={field.name === 'phone' ? event => updatePhoneInput(phoneInput, event) : undefined}
+                onInput={field.name === 'phone' ? event => updatePhoneInput(phoneInput, event) : undefined} />
+            </div>)}
+          </div>)}
+          <div class="estimate-field-row">
+            <div class="dialog-field">
+              <label for="offer-propertyType">Property Type</label>
+              <select class="rounded" id="offer-propertyType" name="propertyType" required>
+                <option value="">Select Property Type</option>
+                <For each={propertyTypes}>{item => <option value={item.id}>{item.label}</option>}</For>
+              </select>
+            </div>
+            <div class="dialog-field">
+              <label for="offer-category">Cleaning Service</label>
+              <select class="rounded" id="offer-category" name="category" required onChange={event => setSelectedService(event.currentTarget.value)}>
+                <option value="">{servicePlaceholder}</option>
+                <For each={displayedCategories}>{item => <option value={item.id}>{item.name}</option>}</For>
+                <option value="other">Other</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="honeypot" aria-hidden="true"><label>Website<input tabindex="-1" name="website" autocomplete="off" /></label></div>
@@ -225,9 +243,9 @@ function FirstCleanOffer() {
   </FooterOffer>;
 }
 
-export default function FooterOffers() {
+export default function FooterOffers(props: { registerOpener?: RegisterOfferOpener }) {
   return <div class="footer-offers">
-    <FirstCleanOffer />
+    <FirstCleanOffer registerOpener={props.registerOpener} />
     <FooterOffer id="friend-offer" title="Refer a Friend" description="Give $25, Get $25"
       button="Refer a Friend" amount="$25" headline="Give $25, Get $25" details="Earn cleaning credit when you refer a friend."
       dialogTitle="Share Your Referral Link">

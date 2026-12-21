@@ -28,7 +28,7 @@ const photos = [
 export default function BeforeAfterGallery() {
   return <div id="why-homeowners-return" class="cleaning-gallery"
     role="group" aria-labelledby="cleaning-gallery-title">
-    <SectionHeading id="cleaning-gallery-title" title="Why Homeowners Keep Returning"
+    <SectionHeading id="cleaning-gallery-title" title={<>Real Spaces, <span class="natural-underline">Real Cleaning Results</span></>}
       class="cleaning-gallery-heading" />
     <LoopingMediaCarousel variant="services" label="Residential cleaning services photo gallery"
       items={photos}

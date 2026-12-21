@@ -1,5 +1,5 @@
-import { contactDisclosure, contactDisclosureVersion, disclosure, disclosureVersion, displayedCategories, marketingConsentText, site } from '../shared/content';
-import { estimateFormIds, legacyBookingDisclosureVersion, previousDisclosureVersion, reviewDisclosureVersion, type EstimateRequest, type EstimateSource } from '../shared/estimates';
+import { contactDisclosure, contactDisclosureVersion, disclosure, disclosureVersion, displayedCategories, marketingConsentText, priorContactDisclosureVersion, priorEstimateDisclosureVersion, site } from '../shared/content';
+import { estimateFormIds, legacyBookingDisclosureVersion, previousDisclosureVersion, propertyTypes, reviewDisclosureVersion, type EstimateRequest, type EstimateSource } from '../shared/estimates';
 import { bookingKoala } from '../shared/booking';
 import type { Env } from './env';
 
@@ -21,11 +21,12 @@ export async function sendEstimateEmails(env: Env, data: EstimateRequest, covera
   const { RESEND_API_KEY: key, EMAIL_FROM: from, LEAD_EMAIL: recipient } = env;
   if (!key || !from || !recipient) return 'unavailable';
   const contact = data.formId === estimateFormIds.contact;
-  const estimate = data.disclosureVersion === disclosureVersion;
+  const estimate = data.disclosureVersion === disclosureVersion || data.disclosureVersion === priorEstimateDisclosureVersion;
   const category = displayedCategories.find(item => item.id === data.category)?.name ?? (data.category === 'other' ? 'Other' : 'Not sure');
+  const propertyType = propertyTypes.find(item => item.id === data.propertyType)?.label;
   const intakeDisclosure = data.disclosureVersion === previousDisclosureVersion ? previousDisclosure
     : data.disclosureVersion === reviewDisclosureVersion ? reviewDisclosure
-    : data.disclosureVersion === contactDisclosureVersion ? contactDisclosure
+    : data.disclosureVersion === contactDisclosureVersion || data.disclosureVersion === priorContactDisclosureVersion ? contactDisclosure
     : data.disclosureVersion === legacyBookingDisclosureVersion ? legacyBookingDisclosure : disclosure;
   const leadType = estimate ? 'estimate request' : contact ? 'contact message' : 'booking request';
   const receiptType = estimate ? 'estimate request' : contact ? 'message' : 'booking request';
@@ -38,10 +39,12 @@ export async function sendEstimateEmails(env: Env, data: EstimateRequest, covera
     `Form ID: ${data.formId}`,
     `Entry point: ${contact ? 'Contact page form' : estimate && data.source === 'services' ? 'Service page estimate form' : sources[data.source]} [${data.source}]`,
     `Name: ${data.name}`,
+    ...(data.organization ? [`Organization: ${data.organization}`] : []),
     `Email: ${data.email}`,
     `Phone: ${data.phone}`,
     `${contact ? 'ZIP code' : 'Home ZIP'}: ${data.zip}`,
     ...(data.category ? [`Cleaning service: ${category} [${data.category}]`] : []),
+    ...(propertyType ? [`Property type: ${propertyType}`] : []),
     ...(contact ? [] : [
       `Coverage: ${coverage === 'covered' ? 'Covered' : 'Manual review'}`,
     ]),

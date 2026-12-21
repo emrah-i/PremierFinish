@@ -6,12 +6,126 @@ const dismissedKey = 'premier-finish-cleaning.first-clean-offer-dismissed';
 const shownKey = 'premier-finish-cleaning.first-clean-offer-shown';
 
 async function scrollToHeroBoundary(page: Page, offset: number) {
-  await page.evaluate(offset => {
+  await page.evaluate(async offset => {
     const hero = document.querySelector('main > .hero')!.getBoundingClientRect();
     const header = document.querySelector('.site-header')!.getBoundingClientRect();
     window.scrollTo(0, Math.ceil(window.scrollY + hero.bottom - header.bottom) + offset);
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   }, offset);
 }
+
+test('reveals the floating coupon and opens the shared offer dialog', async ({ page, isMobile }) => {
+  const pill = page.getByRole('button', { name: '10% OFF Your First Clean' });
+  for (const path of ['/', '/services/standard-cleaning', '/service-areas/bethesda', '/industries/car-dealerships']) {
+    await page.goto(path);
+    await expect(pill).toBeVisible();
+  }
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  const phone = page.getByRole('link', { name: 'Call Now' });
+  await expect(pill.locator('[data-icon="tag"]')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(pill.locator('[data-icon="chevron-right"]')).toHaveCount(0);
+  if (isMobile) {
+    await expect(pill.locator('.first-clean-pill-compact')).toBeVisible();
+    await expect(pill.locator('.first-clean-pill-deal')).toBeHidden();
+  } else {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const deal = pill.locator('.first-clean-pill-deal');
+    const dealBefore = (await deal.boundingBox())!;
+    await expect(pill).toHaveCSS('width', '52px');
+    await expect(pill).toHaveCSS('overflow', 'hidden');
+    await expect(pill).toHaveCSS('transition-duration', '0.25s');
+    await expect(deal).toHaveCSS('transition-duration', '0.19s');
+    await pill.hover();
+    await page.mouse.move(0, 0);
+    await expect(deal).toHaveCSS('opacity', '0');
+    await pill.hover();
+    await expect(deal).toHaveCSS('opacity', '1');
+    await page.mouse.move(0, 0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await pill.focus();
+    await expect(deal).toHaveCSS('opacity', '1');
+    await expect(deal).toHaveCSS('transition-delay', '0s');
+    const dealAfter = (await deal.boundingBox())!;
+    const expanded = (await pill.boundingBox())!;
+    expect(dealAfter.width).toBeCloseTo(dealBefore.width, 1);
+    expect(dealAfter.x + dealAfter.width).toBeLessThan(expanded.x + expanded.width);
+  }
+  const couponBox = (await pill.boundingBox())!;
+  const phoneBox = (await phone.boundingBox())!;
+  expect(couponBox.x + couponBox.width).toBeLessThan(phoneBox.x);
+  expect(couponBox.y + couponBox.height).toBeCloseTo(phoneBox.y + phoneBox.height, 0);
+
+  if (isMobile) await pill.tap();
+  else await pill.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Unlock Your Discount' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close offer' }).click();
+  await expect(pill).toBeFocused();
+
+  for (const path of ['/about', '/contact', '/book-a-cleaning', '/my-bookings', '/privacy', '/terms']) {
+    await page.goto(path);
+    const footer = page.getByRole('contentinfo');
+    const inView = await footer.evaluate(el => el.getBoundingClientRect().top <= innerHeight);
+    await expect(pill).toBeVisible({ visible: !inView });
+  }
+});
+
+test('hides the discount pill only while the footer is in view', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1800 });
+  await page.goto('/contact');
+  const pill = page.getByRole('button', { name: '10% OFF Your First Clean' });
+  const footer = page.getByRole('contentinfo');
+  await expect(footer).toBeInViewport();
+  await expect(pill).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await expect(pill).toBeVisible();
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 600 });
+    for (const pixels of [-5, 5, 300, -5]) {
+      await footer.evaluate((el, pixels) => scrollBy(0, el.getBoundingClientRect().top - innerHeight + pixels), pixels);
+      await expect(pill).toBeVisible({ visible: pixels < 0 });
+      await expect(page.getByRole('link', { name: 'Call Now' })).toBeVisible();
+    }
+  }
+});
+
+test('stacks the ticket stub and turns its perforation on phones', async ({ page }) => {
+  for (const width of [1440, 1024, 768, 700, 390, 320]) {
+    await page.setViewportSize({ width, height: 860 });
+    await page.goto('/industries/car-dealerships');
+    const offer = page.getByRole('region', { name: 'Get 10% OFF Your First Cleaning' });
+    const stub = offer.locator('.industry-offer-stub');
+    const ticket = offer.locator('.industry-offer-content');
+    const button = offer.getByRole('button', { name: 'Claim Offer' });
+    await expect(stub.locator('.industry-offer-amount')).toHaveText('10%');
+    await expect(stub.locator('.industry-offer-off')).toHaveText('OFF');
+    await expect(stub.locator('.industry-offer-off')).toHaveCSS('border-top-width', '0px');
+    expect(await stub.locator('.industry-offer-off').evaluate(el => parseFloat(getComputedStyle(el).fontSize)))
+      .toBeCloseTo(Math.min(44, Math.max(28, width * 0.0325)), 1);
+    await expect(stub.locator('.industry-offer-off')).toHaveCSS('letter-spacing', 'normal');
+    await expect(stub).toHaveCSS('background-color', 'rgb(96, 181, 245)');
+    await expect(stub).toHaveCSS('color', 'rgb(18, 51, 84)');
+    await expect(stub).toHaveCSS(width <= 700 ? 'border-bottom-style' : 'border-right-style', 'dashed');
+    await expect(offer.locator('.industry-offer-body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(offer.getByText('Save on your first eligible commercial or residential cleaning when you book today', { exact: true })).toBeVisible();
+    await expect(button).toHaveCSS('background-color', 'rgb(96, 181, 245)');
+    await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
+    expect(await button.evaluate(element => {
+      const body = element.parentElement!;
+      const outer = body.getBoundingClientRect();
+      const inner = element.getBoundingClientRect();
+      if (innerWidth <= 700) return (outer.left + outer.right - inner.left - inner.right) / 2;
+      return outer.right - inner.right - parseFloat(getComputedStyle(body).paddingRight);
+    })).toBeCloseTo(0, 0);
+    await expect(ticket).toHaveCSS('border-top-width', '0px');
+    const outline = await ticket.evaluate(element => Number(getComputedStyle(element, '::before').zIndex));
+    for (const side of ['::before', '::after']) {
+      expect(await stub.evaluate((element, pseudo) => Number(getComputedStyle(element, pseudo).zIndex), side)).toBeGreaterThan(outline);
+    }
+    expect(await offer.evaluate(section => section.scrollWidth <= section.clientWidth + 1)).toBe(true);
+  }
+});
 
 test('opens both footer offers and dismisses them with focus restored', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -23,6 +137,8 @@ test('opens both footer offers and dismisses them with focus restored', async ({
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(discount).toHaveCSS('background-color', 'rgb(96, 181, 245)');
   await expect(referral).toHaveCSS('background-color', 'rgb(96, 181, 245)');
+  await expect(referral).toHaveCSS('column-gap', '12px');
+  await expect(referral).toHaveCSS('padding-left', '18px');
 
   await discount.click();
   const couponDialog = page.getByRole('dialog', { name: 'Unlock Your Discount' });
@@ -46,12 +162,13 @@ test('opens both footer offers and dismisses them with focus restored', async ({
     await expect(couponDialog.locator('.dialog-head h2')).toHaveCSS('white-space', 'nowrap');
   }
   await expect(couponDialog.locator('.offer-form .dialog-field > label')).toHaveText([
-    'Full Name', 'Email Address', 'Phone Number', 'ZIP Code', 'Cleaning Service',
+    'Full Name', 'Company (optional)', 'ZIP Code', 'Email Address', 'Phone Number', 'Property Type', 'Cleaning Service',
   ]);
   for (const [label, placeholder] of [
     ['Full Name', 'Jane Smith'],
+    ['Company (optional)', 'e.g., Oakridge Co.'],
     ['Email Address', 'jane@example.com'],
-    ['Phone Number', '(614) 555-0142'],
+    ['Phone Number', '(301) 555-0142'],
     ['ZIP Code', '20852'],
   ] as const) {
     await expect(couponDialog.getByLabel(label)).toHaveAttribute('placeholder', placeholder);
@@ -59,6 +176,8 @@ test('opens both footer offers and dismisses them with focus restored', async ({
   await expect(couponDialog.getByLabel('Phone Number')).toHaveAttribute('required');
   await expect(couponDialog.getByLabel('Cleaning Service')).toHaveAttribute('required');
   await expect(couponDialog.getByLabel('Cleaning Service').locator('option').first()).toHaveText('Select Service');
+  await couponDialog.getByLabel('Cleaning Service').selectOption('move');
+  await expect(couponDialog.getByLabel('Company (optional)')).toHaveAttribute('placeholder', 'e.g., Juniper Realty');
   await couponDialog.getByLabel('Full Name').focus();
   await expect(couponDialog.getByLabel('Full Name')).toHaveCSS('outline-width', '3px');
   await expect(couponDialog.getByLabel('Full Name')).toHaveCSS('outline-color', 'rgb(96, 181, 245)');
@@ -161,7 +280,7 @@ test('keeps every modal accessible on short phone viewports', async ({ page }) =
     expect(discountBox.y).toBeGreaterThanOrEqual(0);
     expect(discountBox.x + discountBox.width).toBeLessThanOrEqual(viewport.width + 1);
     expect(discountBox.y + discountBox.height).toBeLessThanOrEqual(viewport.height + 1);
-    await expect(discount.locator('.offer-form .dialog-field')).toHaveCount(5);
+    await expect(discount.locator('.offer-form .dialog-field')).toHaveCount(7);
     const submit = discount.getByRole('button', { name: 'Email My 10% Off Code' });
     await submit.scrollIntoViewIfNeeded();
     await expect(submit).toBeInViewport();
@@ -243,6 +362,10 @@ test.describe('automatic first-clean offer', () => {
     await page.goto('/contact');
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await page.goto('/industries/offices-professional-spaces');
+    await scrollToHeroBoundary(page, 20);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('waits for the next downward scroll when a gallery modal is open', async ({ page }) => {
@@ -263,7 +386,7 @@ test.describe('automatic first-clean offer', () => {
 });
 
 test('keeps offer actions fluid and removes the summary at the narrow breakpoint', async ({ page }) => {
-  for (const width of [800, 780, 760, 740, 737, 736, 390]) {
+  for (const width of [1440, 992, 880, 800, 780, 760, 740, 737, 736, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await page.getByRole('contentinfo').getByRole('button', { name: 'Refer a Friend' }).click();
@@ -299,6 +422,12 @@ test('keeps offer actions fluid and removes the summary at the narrow breakpoint
     expect(await discount.getByRole('heading', { name: 'Unlock Your Discount' }).evaluate(element =>
       parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(22.4);
     expect(await discount.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    if (width > 736) {
+      const details = discount.locator('.offer-dialog-details');
+      await expect(details).toHaveText('Exclusive cleaning offers for new clients.');
+      expect(await details.evaluate(element =>
+        element.clientHeight <= parseFloat(getComputedStyle(element).lineHeight) + 1)).toBe(true);
+    }
     if (width > 736) await expect(discount.locator('.offer-dialog-summary')).toBeVisible();
     else await expect(discount.locator('.offer-dialog-summary')).toBeHidden();
     await page.keyboard.press('Escape');
@@ -309,15 +438,29 @@ test.describe('successful first-clean offer', () => {
   test.use({ autoOffer: true });
 
   test('accepts a preview request, suppresses future prompts, and sends no email', async ({ page }) => {
-    await page.goto('/contact');
+    await page.goto('/industries/car-dealerships');
     await expect.poll(() => page.evaluate(key => localStorage.getItem(key), dismissedKey)).toBeNull();
-    await page.getByRole('button', { name: 'Claim Offer' }).click();
+    const offer = page.getByRole('region', { name: 'Get 10% OFF Your First Cleaning' }).getByRole('button', { name: 'Claim Offer' });
+    const footerOffer = page.getByRole('contentinfo').getByRole('button', { name: 'Claim Offer' });
     const dialog = page.getByRole('dialog', { name: 'Unlock Your Discount' });
+    await expect(dialog).not.toBeVisible();
+    await footerOffer.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(footerOffer).toBeFocused();
+    await offer.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(offer).toBeFocused();
+    await offer.click();
     await dialog.getByLabel('Full Name').fill('Test Customer');
+    await dialog.getByLabel('Company (optional)').fill('Oakview Realty');
     await dialog.getByLabel('Email Address').fill('customer@example.invalid');
     await dialog.getByLabel('Phone Number').fill('2405550142');
     await expect(dialog.getByLabel('Phone Number')).toHaveValue('+1 (240) 555-0142');
     await dialog.getByLabel('ZIP Code').fill('20852');
+    await expect(dialog.getByLabel('Property Type')).toHaveAttribute('required');
+    await dialog.getByLabel('Property Type').selectOption('offices-professional-spaces');
     await dialog.getByLabel('Cleaning Service').selectOption('standard');
     await expect(dialog.locator('[data-test-verified]')).toHaveCount(1);
     const response = page.waitForResponse(result => result.url().endsWith('/api/first-clean-offer'));

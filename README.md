@@ -1,6 +1,6 @@
 # Premier Finish Cleaning
 
-Residential cleaning website for Premier Finish Cleaning, operated by EGS Cleaning LLC and serving Montgomery County, Maryland.
+Commercial and residential cleaning website for Premier Finish Cleaning, operated by EGS Cleaning LLC and serving Montgomery County, Maryland.
 
 The application follows the Frame & Finish foundation: SolidJS, TypeScript, Vite SSR, Tailwind CSS 4, Hono, Cloudflare Workers, Wrangler, Resend, Turnstile, prerendered routes, and responsive Playwright coverage.
 
@@ -50,12 +50,24 @@ In `src/content/site.json`, set `bookingKoala.embedUrl` to the HTTPS URL from th
 
 For the footer offers, create the new-client 10% coupon in BookingKoala and set `FIRST_CLEAN_COUPON_CODE` as a production Worker secret. The first-clean form uses the configured Resend sender and email link. Enable BookingKoala referrals with $25 in cleaning credit for each participant. The referral offer uses `bookingKoala.customerLoginUrl` to send customers to their own referral link.
 
+## Page layout
+
+Use the existing cleaning-page pattern on Home, service areas, service details, and Who We Serve pages. Start with a hero, then alternate full-width white, navy, and white content sections. Keep the contents aligned to the shared page gutter.
+
+On Who We Serve pages, use the service introduction layout in the first white section. Put the cleaning overview and spaces served on the left, with the What’s Included checklist on the right. Stack them in that order on smaller screens. Follow with five property-specific FAQs on navy and a white timeline. The residential process has four steps. The commercial process has five steps in one row from 960 px, with a vertical timeline below that width.
+
+Finish cleaning pages with **What Homeowners Say About Our Services** on navy, then **Why Customers Keep Returning** with the gallery and estimate form on white, then the footer. Identify the reviews and gallery as residential when they appear on commercial pages.
+
 ## Brand and imagery
 
-The header and footer use optimized copies of the supplied Premier Finish logo files. Every service image has a responsive `-480.webp` derivative.
+The header and footer use optimized copies of the supplied Premier Finish logo files. Every service image has a responsive `-480.webp` derivative. Standard, Deep, and Recurring service cards and heroes use commercial photos. Preserve the original residential assets used by the homepage, About page, and gallery.
 
 The homepage and service-page forms request estimates. The Contact form sends a message. Customers schedule and manage cleaning appointments through BookingKoala.
 
 ## Reviews
 
 Edit the `reviews` object in `src/content/site.json`. Set `rating`, the combined `heroCount`, the separate `googleCount`, and the public `googleUrl` for the “Review us on Google” button. Add each Google review to `entries` with `author`, `date` in `YYYY-MM-DD` format, `rating` out of five, and `text`. The counts can stay `null` until available. Empty card placeholders appear in the local preview.
+
+## Privacy wording for review
+
+Add “optional organization name” to the fields listed for estimates, contact inquiries, and the first-clean offer. If supplied on an estimate or contact request, the organization name is included in the business notification to help identify the requester’s property or account. The first-clean coupon email continues to use the requester’s name and email address.

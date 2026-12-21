@@ -33,6 +33,7 @@ const booking = {
   phone: '240-555-0142',
   zip: '20850',
   category: 'standard',
+  propertyType: 'residential-cleaning',
   description: '',
   formId: estimateFormIds.modal,
   source: 'header',
@@ -93,6 +94,7 @@ function submit(
 }
 
 const offerRequest = {
+  propertyType: booking.propertyType,
   name: booking.name,
   email: booking.email,
   phone: booking.phone,
@@ -129,6 +131,9 @@ it('emails a first-clean code only to the claimant and retries with the same Res
 });
 
 it('stops the first-clean offer for invalid input, wrong verification, and an unconfigured coupon', async () => {
+  for (const propertyType of [undefined, 'warehouse']) {
+    expect((await submit({ ...offerRequest, propertyType }, {}, offerEnv, firstCleanOfferPath)).status).toBe(400);
+  }
   expect((await submit({ ...offerRequest, zip: '12' }, {}, offerEnv, firstCleanOfferPath)).status).toBe(400);
   expect((await submit({ ...offerRequest, phone: '' }, {}, offerEnv, firstCleanOfferPath)).status).toBe(400);
   expect((await submit({ ...offerRequest, phone: 'wrong' }, {}, offerEnv, firstCleanOfferPath)).status).toBe(400);
@@ -147,6 +152,7 @@ it.each<{ label: string; status: number; body: unknown; headers?: Record<string,
   { label: 'malformed JSON', status: 400, body: '{' },
   { label: 'invalid request shape', status: 400, body: [booking] },
   { label: 'invalid fields', status: 400, body: { ...booking, phone: '', zip: '123' } },
+  { label: 'unknown property type', status: 400, body: { ...booking, propertyType: 'warehouse' } },
   { label: 'oversized request', status: 413, body: { ...booking, description: 'x'.repeat(17_000) } },
 ])('rejects $label before contacting providers', async ({ status, body, headers }) => {
   const response = await submit(body, headers);
@@ -233,6 +239,14 @@ it.each(['standard', 'deep', 'recurring', 'vacation-rental', 'move', 'specialty'
     expect(lead.text).toContain(category);
   },
 );
+
+it('includes the organization in the business email only', async () => {
+  const response = await submit({ ...booking, organization: ' Oakview Property Management ' });
+  expect(response.status).toBe(202);
+  const [lead, receipt] = JSON.parse(String(email.mock.calls[0][1]?.body));
+  expect(lead.text).toContain('Organization: Oakview Property Management');
+  expect(receipt.text).not.toContain('Oakview Property Management');
+});
 
 it('rejects categories not published on the site', async () => {
   const response = await submit({ ...booking, category: 'commercial' });

@@ -1,6 +1,6 @@
 {
   "generator": "OpenAI built-in ImageGen",
-  "sharedConstraints": "Photorealistic editorial residential cleaning photography; unbranded navy uniforms; light-blue gloves; natural daylight; realistic working posture; no text, logo, watermark, branded products, customers, exaggerated mess, or false before-and-after claims.",
+  "sharedConstraints": "Photorealistic editorial cleaning photography; unbranded navy uniforms; light-blue gloves; natural daylight; realistic working posture; no text, logo, watermark, branded products, customers, exaggerated mess, or false before-and-after claims.",
   "assets": [
     {
       "id": "standard-cleaning",
@@ -14,12 +14,12 @@
     },
     {
       "id": "deep-cleaning",
-      "use": "Deep Cleaning",
+      "use": "Original residential image",
       "prompt": "Professional cleaner detailing bathroom tile and grout in a bright realistic residential bathroom."
     },
     {
       "id": "recurring-cleaning",
-      "use": "Recurring Cleaning",
+      "use": "Original residential image",
       "prompt": "Professional cleaner maintaining a calm, bright residential bedroom during a routine visit."
     },
     {
@@ -36,6 +36,66 @@
       "id": "specialty-cleaning",
       "use": "Specialty Cleaning",
       "prompt": "Professional cleaner carefully cleaning the interior of a residential oven, realistic and unbranded."
+    },
+    {
+      "id": "commercial-standard-cleaning",
+      "use": "Standard Cleaning service card and hero, commercial industry hero",
+      "prompt": "Professional cleaner wiping a conference table in a bright office, with the main action on the center-right and copy space on the left."
+    },
+    {
+      "id": "commercial-deep-cleaning",
+      "use": "Deep Cleaning service card and hero",
+      "prompt": "Professional cleaner scrubbing tile grout in an unoccupied commercial washroom, with the main action on the center-right."
+    },
+    {
+      "id": "commercial-recurring-cleaning",
+      "use": "Recurring Cleaning service card and hero",
+      "prompt": "Professional cleaner vacuuming low-pile carpet with a compact canister vacuum between office workstations, with the main action on the center-right."
+    },
+    {
+      "id": "industry-residential-cleaning",
+      "use": "Who We Serve card",
+      "prompt": "Professional cleaner wiping a kitchen counter in a bright modern family home."
+    },
+    {
+      "id": "industry-offices-professional-spaces",
+      "use": "Who We Serve card",
+      "prompt": "Professional cleaner wiping down a conference table in a professional office meeting room, with office chairs and glass partitions."
+    },
+    {
+      "id": "industry-apartments-condominiums",
+      "use": "Who We Serve card",
+      "prompt": "Professional cleaner damp mopping the tiled lobby of an apartment building beside two elevator doors."
+    },
+    {
+      "id": "industry-car-dealerships",
+      "use": "Who We Serve card",
+      "prompt": "Professional cleaner mopping the hard floor of a car dealership showroom alongside parked display cars, no contact with the vehicles."
+    },
+    {
+      "id": "industry-retail-showrooms",
+      "use": "Who We Serve card",
+      "prompt": "Professional cleaner wiping a checkout counter in a small independent clothing shop with neatly arranged merchandise in the background."
+    },
+    {
+      "id": "industry-medical-dental-offices",
+      "use": "Who We Serve card",
+      "prompt": "Professional cleaner wiping the reception counter of an empty medical office waiting room, nonclinical only."
+    },
+    {
+      "id": "industry-gyms-fitness-centers",
+      "use": "Who We Serve card",
+      "prompt": "Professional cleaner damp mopping the approved floor of an empty group fitness studio with neatly stored mats in the background."
+    },
+    {
+      "id": "industry-churches-religious-facilities",
+      "use": "Who We Serve card",
+      "prompt": "Professional cleaner using a canister vacuum with a connected hose and floor head along the carpeted aisle in an empty fellowship hall."
+    },
+    {
+      "id": "industry-schools-daycares",
+      "use": "Who We Serve card",
+      "prompt": "Professional cleaner damp mopping the entrance corridor of an empty elementary school after hours, no children or other people."
     }
   ]
 }

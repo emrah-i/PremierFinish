@@ -1,5 +1,10 @@
 .cleaning-gallery { min-width: 0; }
 
+@media (min-width: 1100px) {
+  .cleaning-gallery { container-type: inline-size; }
+  .cleaning-gallery-heading h2 { font-size: clamp(1.65rem, 5.4cqi, 3.55rem); }
+}
+
 @media (min-width: 901px) {
   .estimate-section-copy,
   .cleaning-gallery,

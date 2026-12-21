@@ -1,6 +1,6 @@
 import BookingLink from '../components/BookingLink';
 import { Photo } from '../components/Photo';
-import { photos } from '../shared/content';
+import { photos, site } from '../shared/content';
 
 export default function About() {
   return <main id="main-content" tabindex="-1" class="shell support-page about-page" data-reveal-group="">
@@ -10,14 +10,14 @@ export default function About() {
       <div class="about-copy">
         <section aria-labelledby="about-story-title">
           <h2 id="about-story-title">Our Story</h2>
-          <p>Premier Finish Cleaning provides professional residential cleaning services throughout <strong>Montgomery County, MD</strong>, with each service tailored to the home’s current condition and the priorities that matter most to the people living there. We recognize that every household has different routines, expectations, and cleaning needs, which is why our approach focuses on providing the right level of care for your home.</p>
-          <p>Some homes need dependable routine maintenance. Others need a more detailed reset, recurring cleaning support, help before or after a move, or focused cleaning add-ons. Whether you are looking for a one-time house cleaning or ongoing support to keep your home clean and comfortable, we offer service options to accommodate your household’s needs. Book online when you know what you need, or request an estimate to discuss the scope of your cleaning service with us.</p>
-          <p>Our professional cleaning services include <a class="animated-underline" href="/services/standard-cleaning"><strong>Standard Cleaning</strong></a>, <a class="animated-underline" href="/services/deep-cleaning"><strong>Deep Cleaning</strong></a>, <a class="animated-underline" href="/services/recurring-cleaning"><strong>Recurring Cleaning</strong></a>, <a class="animated-underline" href="/services/airbnb-vacation-rental-cleaning"><strong>Airbnb &amp; Vacation Rentals</strong></a>, <a class="animated-underline" href="/services/move-in-move-out-cleaning"><strong>Move-In &amp; Move-Out</strong></a>, and <a class="animated-underline" href="/services/specialty-cleaning"><strong>Specialty Cleaning</strong></a>. Each service is approached with clear expectations, careful attention to detail, and consideration for the specific needs of your home or rental property.</p>
+          <p>Premier Finish Cleaning provides professional residential and commercial cleaning services throughout <strong>Montgomery County, MD</strong>. From family homes and vacation rentals to offices, retail spaces, and commercial properties, we tailor our services to the unique needs of each space and the people who use it.</p>
+          <p>Every property has different cleaning requirements. Some need routine maintenance, while others require a detailed deep cleaning, a fresh start before a move, or ongoing care to maintain a welcoming and professional environment. We offer flexible, one-time and recurring cleaning solutions designed around your priorities, schedule, and property needs.</p>
+          <p>Our professional cleaning services include <a class="animated-underline" href="/services/standard-cleaning"><strong>Standard Cleaning</strong></a>, <a class="animated-underline" href="/services/deep-cleaning"><strong>Deep Cleaning</strong></a>, <a class="animated-underline" href="/services/recurring-cleaning"><strong>Recurring Cleaning</strong></a>, <a class="animated-underline" href="/services/airbnb-vacation-rental-cleaning"><strong>Airbnb &amp; Vacation Rentals</strong></a>, <a class="animated-underline" href="/services/move-in-move-out-cleaning"><strong>Move-In &amp; Move-Out</strong></a>, and <a class="animated-underline" href="/services/specialty-cleaning"><strong>Specialty Cleaning</strong></a>. Whether you’re booking a residential cleaning or establishing a commercial cleaning agreement, you can expect clear communication, careful attention to detail, and a personalized approach.</p>
         </section>
         <section aria-labelledby="about-mission-title">
           <h2 id="about-mission-title">Our Mission</h2>
-          <p>At Premier Finish, we believe a polished home is not about rushing through a generic cleaning checklist. Quality residential cleaning starts with clear expectations, careful attention to the agreed areas, and open communication as your household’s needs change.</p>
-          <p>Our professional house cleaning services are designed to make your home more comfortable, your routine more manageable, and your week a little lighter. That is the Premier Finish standard and the promise behind our approach: <strong>a home refreshed, a life less stressed.</strong></p>
+          <p>At Premier Finish, our mission is to create clean, comfortable, and welcoming spaces where people live, work, and gather. We believe exceptional cleaning begins with understanding your needs, setting clear expectations, and delivering consistent care.</p>
+          <p>From helping families enjoy more time at home to helping businesses maintain a professional environment, our goal is to make everyday life a little easier. <strong>{site.tagline}.</strong></p>
         </section>
         <BookingLink />
       </div>

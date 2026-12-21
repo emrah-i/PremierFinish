@@ -1,4 +1,5 @@
-import { contactDisclosureVersion, disclosureVersion, displayedCategories, marketingConsentVersion } from './content';
+import { contactDisclosureVersion, disclosureVersion, displayedCategories, marketingConsentVersion, priorContactDisclosureVersion, priorEstimateDisclosureVersion } from './content';
+import { industryRoutes } from './industry-routes';
 
 export const estimateSources = ['header', 'hero', 'services', 'banner', 'sticky', 'inline', 'footer', 'contact'] as const;
 export type EstimateSource = typeof estimateSources[number];
@@ -9,25 +10,34 @@ export const estimateFormIds = {
   inline: 'bottom-estimate-form',
   contact: 'contact-form',
 } as const;
-export type EstimateFields = { name: string; email: string; phone: string; zip: string; category: string; description: string };
+export type EstimateFields = { name: string; organization: string; email: string; phone: string; zip: string; category: string; propertyType: string; description: string };
 export type FieldErrors = Partial<Record<keyof EstimateFields, string>>;
 export const descriptionLimit = 2000;
+export const organizationLimit = 100;
 export const zipPlaceholder = '20852';
 export const previousDisclosureVersion = 'intake-v2';
 export const reviewDisclosureVersion = 'intake-v3';
 export const legacyBookingDisclosureVersion = 'booking-intake-v1';
-export type EstimateRequest = EstimateFields & {
+export type EstimateRequest = Omit<EstimateFields, 'organization' | 'propertyType'> & {
+  organization?: string;
+  propertyType?: string;
   key: string;
   source: EstimateSource;
   formId: typeof estimateFormIds[keyof typeof estimateFormIds] | 'legacy-estimate-form';
-  disclosureVersion: typeof contactDisclosureVersion | typeof disclosureVersion | typeof previousDisclosureVersion | typeof reviewDisclosureVersion | typeof legacyBookingDisclosureVersion;
+  disclosureVersion: typeof contactDisclosureVersion | typeof disclosureVersion | typeof priorContactDisclosureVersion | typeof priorEstimateDisclosureVersion | typeof previousDisclosureVersion | typeof reviewDisclosureVersion | typeof legacyBookingDisclosureVersion;
   marketingConsentVersion?: typeof marketingConsentVersion;
   marketingConsentedAt?: string;
   token?: string;
   website?: string;
 };
 
-export const emptyEstimate: EstimateFields = { name: '', email: '', phone: '', zip: '', category: '', description: '' };
+export const propertyTypes = [
+  ...industryRoutes.map(({ id, label }) => ({ id, label })),
+  { id: 'other', label: 'Other Property Type' },
+];
+const propertyTypeIds = new Set(propertyTypes.map(({ id }) => id));
+
+export const emptyEstimate: EstimateFields = { name: '', organization: '', email: '', phone: '', zip: '', category: '', propertyType: '', description: '' };
 export const fieldNames = Object.keys(emptyEstimate) as (keyof EstimateFields)[];
 const fields = new Set([...fieldNames, 'key', 'source', 'formId', 'disclosureVersion', 'marketingConsentVersion', 'marketingConsentedAt', 'token', 'website']);
 const categories = new Set(['other', 'unsure', ...displayedCategories.map(category => category.id)]);
@@ -44,17 +54,22 @@ function clean(value: unknown) {
 export function normalizeFields(input: Partial<Record<keyof EstimateFields, unknown>>): EstimateFields {
   return {
     name: clean(input.name),
+    organization: clean(input.organization),
     email: clean(input.email).toLowerCase(),
     phone: clean(input.phone),
     zip: clean(input.zip),
     category: clean(input.category),
+    propertyType: clean(input.propertyType),
     description: clean(input.description).replace(/\r\n?/g, '\n'),
   };
 }
 
-export function validateFields(input: EstimateFields, contact = false): FieldErrors {
+export function validateFields(input: EstimateFields, contact = false, requirePropertyType = false): FieldErrors {
   const errors: FieldErrors = {};
   if (!input.name || input.name.length > 100 || /[\r\n\t]/.test(input.name)) errors.name = 'Enter your name (up to 100 characters)';
+  if (input.organization.length > organizationLimit || /[\r\n\t]/.test(input.organization)) {
+    errors.organization = 'Enter an organization name on one line (up to 100 characters)';
+  }
   const phoneDigits = input.phone.replace(/\D/g, '');
   const completePhone = phoneDigits.length === 10 ? !input.phone.startsWith('+') : /^1\d{10}$/.test(phoneDigits);
   if (input.phone.length > 30 || !/^(?:\+1)?[\d ().-]+$/.test(input.phone) || !completePhone) {
@@ -63,6 +78,9 @@ export function validateFields(input: EstimateFields, contact = false): FieldErr
   if (input.email.length > 254 || !emailAddress.test(input.email)) errors.email = 'Enter a valid email address';
   if (!/^\d{5}$/.test(input.zip)) errors.zip = contact ? 'Enter a five-digit ZIP code' : 'Enter the five-digit ZIP code for the home';
   if (!categories.has(input.category)) errors.category = 'Select a cleaning service or “Other”';
+  if ((requirePropertyType || input.propertyType) && !propertyTypeIds.has(input.propertyType)) {
+    errors.propertyType = 'Select a property type or “Other Property Type”';
+  }
   if (input.description.length < (contact ? 10 : 0) || input.description.length > descriptionLimit) {
     errors.description = contact ? 'Enter a message in 10-2,000 characters' : 'Keep project details under 2,000 characters';
   }
@@ -80,9 +98,10 @@ export function validateEstimate(value: unknown): Validation {
   }
   const data = normalizeFields(input);
   const version = input.disclosureVersion;
-  const inlineVersion = version === disclosureVersion || version === legacyBookingDisclosureVersion;
-  const contact = input.source === 'contact' && input.formId === estimateFormIds.contact && (inlineVersion || version === contactDisclosureVersion);
-  if ((!inlineVersion && version !== previousDisclosureVersion && version !== reviewDisclosureVersion && !(contact && version === contactDisclosureVersion)) ||
+  const inlineVersion = version === disclosureVersion || version === priorEstimateDisclosureVersion || version === legacyBookingDisclosureVersion;
+  const contactVersion = version === contactDisclosureVersion || version === priorContactDisclosureVersion;
+  const contact = input.source === 'contact' && input.formId === estimateFormIds.contact && (inlineVersion || contactVersion);
+  if ((!inlineVersion && version !== previousDisclosureVersion && version !== reviewDisclosureVersion && !(contact && contactVersion)) ||
       !isRequestKey(clean(input.key)) || typeof input.source !== 'string' || !sources.has(input.source)) {
     return { ok: false, message: 'Refresh the page before trying again.' };
   }
@@ -97,7 +116,7 @@ export function validateEstimate(value: unknown): Validation {
       ((source === 'inline' || source === 'sticky') && input.formId === undefined)) {
     return { ok: false, message: 'Refresh the page before trying again.' };
   }
-  const errors = validateFields(data, contact);
+  const errors = validateFields(data, contact, version === disclosureVersion || version === contactDisclosureVersion);
   // Older Contact pages did not collect a service type.
   if (contact && !data.category) delete errors.category;
   if (Object.keys(errors).length) return { ok: false, message: 'Check the highlighted fields.', fields: errors };

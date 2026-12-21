@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
-import { bookingButton, test } from './fixtures';
+import { findIndustryRoute } from '../../src/shared/industry-routes';
+import { bookingButton, fillRequest, submitEstimate, submitToPreview, test } from './fixtures';
 
 const services = [
   {
@@ -8,7 +9,7 @@ const services = [
     heading: 'Standard Cleaning in Montgomery County, MD',
     path: '/services/standard-cleaning',
     audienceCount: 5,
-    prices: [['Standard Cleaning', '$179+']],
+    prices: [['Property Size & Condition', '$179+']],
     heroPrice: 'Starting at $179+.',
     heroPriceNote: '',
   },
@@ -18,7 +19,7 @@ const services = [
     heading: 'Deep Cleaning in Montgomery County, MD',
     path: '/services/deep-cleaning',
     audienceCount: 5,
-    prices: [['Deep Cleaning', '$259+']],
+    prices: [['Level of Buildup', '$259+']],
     heroPrice: 'Starting at $259+.',
     heroPriceNote: '',
   },
@@ -28,22 +29,24 @@ const services = [
     heading: 'Recurring Cleaning in Montgomery County, MD',
     path: '/services/recurring-cleaning',
     audienceCount: 5,
-    prices: [['Weekly / Biweekly / Monthly', '$149+–$169+']],
+    prices: [['Cleaning Frequency', '$149+–$169+']],
     heroPrice: 'Starting at $149+. Pricing varies by frequency.',
     heroPriceNote: 'Pricing varies by frequency.',
   },
   {
     name: 'Airbnb & Vacation Rental Cleaning',
+    introductionSubject: 'Vacation Rental Turnover',
     navName: 'Airbnb & Vacation Rentals',
     heading: 'Airbnb & Vacation Rental Cleaning in Montgomery County, MD',
     path: '/services/airbnb-vacation-rental-cleaning',
     audienceCount: 4,
-    prices: [['Airbnb / Rental Turnover', '$169+']],
+    prices: [['Rental Size & Turnover Timing', '$169+']],
     heroPrice: 'Starting at $169+.',
     heroPriceNote: '',
   },
   {
     name: 'Move-In & Move-Out Cleaning',
+    introductionSubject: 'Move-In or Move-Out Cleaning',
     navName: 'Move-In & Move-Out',
     heading: 'Move-In & Move-Out Cleaning in Montgomery County, MD',
     path: '/services/move-in-move-out-cleaning',
@@ -58,12 +61,117 @@ const services = [
     heading: 'Specialty Cleaning in Montgomery County, MD',
     path: '/services/specialty-cleaning',
     audienceCount: 4,
-    prices: [],
+    prices: [['Type of Cleaning', 'Varies']],
     heroPrice: '',
     heroPriceNote: '',
   },
 ] as const;
-const navigationOrder = ['Home', 'Services', 'Service Areas', 'Book a Cleaning', 'My Bookings', 'About Us', 'Contact Us'];
+const navigationOrder = ['Home', 'Services', 'Who We Serve', 'Service Areas', 'My Bookings', 'About Us', 'Contact Us'];
+
+const industryPaths = [
+  'residential-cleaning', 'offices-professional-spaces', 'apartments-condominiums', 'car-dealerships',
+  'retail-showrooms', 'medical-dental-offices', 'gyms-fitness-centers', 'churches-religious-facilities', 'schools-daycares',
+].map(slug => `/industries/${slug}`);
+
+test('links Who We Serve to the nine dedicated pages and preserves the booking action', async ({ page, isMobile }) => {
+  await page.goto('/');
+  if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
+  const nav = page.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' });
+  const toggle = nav.getByRole('button', { name: 'Who We Serve', exact: true });
+  if (!isMobile) {
+    await toggle.focus();
+    await toggle.press('ArrowDown');
+    await expect(nav.getByRole('link', { name: 'Homes & Residential Buildings' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('banner').locator('.header-booking-action')).toHaveAttribute('href', '/book-a-cleaning');
+  }
+  await expect(nav.getByRole('link', { name: 'Book a Cleaning' })).toHaveCount(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const options = nav.locator('[data-dropdown="industries"] a');
+  expect(await options.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(industryPaths);
+  await nav.getByRole('link', { name: 'Homes & Residential Buildings' }).click();
+  await expect(page).toHaveURL(/\/industries\/residential-cleaning$/);
+  await expect(page.getByRole('heading', { name: 'Professional Cleaning Made Simple' })).toBeVisible();
+  await expect(page.locator('#process .process-step')).toHaveCount(4);
+  await expect(page.getByRole('navigation', { name: 'Explore Residential Services' })).toHaveCount(0);
+
+  await page.waitForLoadState();
+  if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await nav.getByRole('link', { name: 'Medical & Dental Offices' }).click();
+  await expect(page).toHaveURL(/\/industries\/medical-dental-offices$/);
+  await expect(page.getByRole('region', { name: 'Commercial Cleaning Made Simple' }).getByRole('heading', { level: 3 }))
+    .toHaveText([
+      'Request a FREE Assessment', 'Schedule the First Cleaning', 'Review and Accept Your Proposal',
+      'Leave the Cleaning to Us', 'Relax and Enjoy',
+    ]);
+  await expect(page.getByRole('main')).toContainText('fixed monthly price');
+});
+
+test('opens the dealership scope and shows FAQ answers without interaction', async ({ page }) => {
+  await page.goto('/industries/car-dealerships');
+  await page.getByRole('link', { name: 'Explore Services' }).click();
+  await expect(page).toHaveURL(/#industry-services$/);
+  await expect(page.getByRole('region', { name: "What's Included in Every Clean" })).toContainText('Remove tracked-in dirt');
+  const faq = page.getByRole('region', { name: 'What to Know Before You Book' });
+  await expect(faq.getByRole('heading', { name: 'Do you clean the cars?' })).toBeVisible();
+  await expect(faq.getByText('Vehicle washing and detailing are outside our scope.', { exact: false })).toBeVisible();
+  await expect(faq.getByRole('heading', { name: 'Which customer areas can you clean?' })).toBeVisible();
+  await expect(faq.getByRole('button')).toHaveCount(0);
+});
+
+test('presents nine Who We Serve cards with distinct photos and appropriate destinations', async ({ page }) => {
+  for (const path of ['/', '/service-areas/bethesda']) {
+    await page.goto(path);
+    const section = page.getByRole('region', { name: 'Professional Cleaning for Every Space' });
+    await expect(section.locator('#who-we-serve-title .natural-underline')).toHaveText('Every Space');
+    await expect(page.locator('#services .section-head p, #why-choose-us .section-head p, #process .section-head p')).toHaveCount(0);
+    const cards = section.getByRole('article');
+    await expect(cards).toHaveCount(9);
+    await expect(cards.getByRole('heading')).toHaveText([
+      'Homes & Residential Buildings', 'Offices & Professional Spaces', 'Apartments & Condos',
+      'Car Dealerships', 'Retail & Showrooms', 'Medical & Dental Offices',
+      'Gyms & Fitness Centers', 'Churches & Religious Facilities', 'Schools & Daycares',
+    ]);
+    for (const [index, destination] of industryPaths.entries()) {
+      const card = cards.nth(index);
+      await expect(card.locator('p')).not.toBeEmpty();
+      await expect(card.getByRole('img')).toHaveAttribute('src', `/images/industry-${destination.split('/').at(-1)}.webp`);
+      await expect(card.getByRole('img')).toHaveAttribute('alt', /Cleaner/);
+      await expect(card.getByRole('link', { name: /Book This Service/ })).toHaveAttribute(
+        'href', `${destination}#bottom-estimate-form`,
+      );
+      await expect(card.getByRole('link', { name: /Learn More/ })).toHaveAttribute('href', destination);
+    }
+  }
+  const section = page.getByRole('region', { name: 'Professional Cleaning for Every Space' });
+  const dialog = page.getByRole('dialog', { name: 'Request a FREE Estimate' });
+  const residential = section.getByRole('link', { name: 'Book This Service for Homes & Residential Buildings' });
+  await residential.click();
+  await expect(dialog).toHaveAccessibleDescription('Homes & Residential Buildings');
+  await expect(dialog.locator('h2 .natural-underline')).toHaveText('FREE');
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(residential).toBeFocused();
+
+  await section.getByRole('link', { name: 'Book This Service for Car Dealerships' }).click();
+  await expect(page).toHaveURL('/service-areas/bethesda');
+  await expect(dialog).toHaveAccessibleDescription('Car Dealerships');
+  await expect(dialog.getByLabel('Company (optional)')).toHaveAttribute('placeholder', 'e.g., Westbrook Motors');
+  const form = dialog.getByRole('form', { name: 'Estimate request' });
+  await expect(form.getByLabel('Property Type')).toHaveValue('car-dealerships');
+  await fillRequest(form);
+  expect(await submitToPreview(page, submitEstimate(form))).toMatchObject({
+    formId: 'estimate-modal-form', source: 'services', propertyType: 'car-dealerships',
+  });
+  await dialog.getByRole('button', { name: 'Close estimate form' }).click();
+  await section.getByRole('link', { name: 'Learn More about Car Dealerships' }).click();
+  await expect(page).toHaveURL('/industries/car-dealerships');
+});
 
 test('preserves shared underline geometry, timing, states, and reduced motion', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -71,9 +179,9 @@ test('preserves shared underline geometry, timing, states, and reduced motion', 
   if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
   const nav = page.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' });
   const current = nav.getByRole('link', { name: 'Home', exact: true }).locator('.animated-underline');
-  const bookingLink = nav.getByRole('link', { name: 'Book a Cleaning', exact: true });
-  const underline = bookingLink.locator('.animated-underline');
-  const initialSize = await bookingLink.evaluate(element => {
+  const aboutLink = nav.getByRole('link', { name: 'About Us', exact: true });
+  const underline = aboutLink.locator('.animated-underline');
+  const initialSize = await aboutLink.evaluate(element => {
     const target = element as HTMLElement;
     return { height: target.offsetHeight, width: target.offsetWidth };
   });
@@ -100,11 +208,11 @@ test('preserves shared underline geometry, timing, states, and reduced motion', 
     Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
     .toBe(1000);
 
-  await bookingLink.hover();
+  await aboutLink.hover();
   await expect.poll(() => underline.evaluate(element =>
     Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
     .toBe(1000);
-  expect(await bookingLink.evaluate(element => {
+  expect(await aboutLink.evaluate(element => {
     const target = element as HTMLElement;
     return { height: target.offsetHeight, width: target.offsetWidth };
   }))
@@ -116,7 +224,7 @@ test('preserves shared underline geometry, timing, states, and reduced motion', 
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(underline).toHaveCSS('transition-duration', '0s');
-  await bookingLink.hover();
+  await aboutLink.hover();
   await expect.poll(() => underline.evaluate(element =>
     Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
     .toBe(1000);
@@ -165,6 +273,7 @@ test('renders the complete prerendered route set with unique cleaning metadata',
   const paths = [
     '/',
     ...services.map(service => service.path),
+    ...industryPaths,
     '/about',
     '/contact',
     '/book-a-cleaning',
@@ -176,10 +285,45 @@ test('renders the complete prerendered route set with unique cleaning metadata',
   for (const path of paths) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
-    expect(await response.text(), path).not.toContain('Maryland');
+    if (path.startsWith('/industries/')) expect(await response.text(), path).toContain('Montgomery County, MD');
     await page.goto(path);
     await expect(page.getByRole('main')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    if (industryPaths.includes(path)) {
+      const main = page.getByRole('main');
+      const title = `${findIndustryRoute(path)!.subject} in Montgomery County, MD`;
+      await expect(main.getByRole('heading', { name: title, level: 1, exact: true })).toHaveText(title);
+      const property = findIndustryRoute(path)!.label;
+      await expect(main.getByRole('heading', { name: `Our Cleaning Process for ${property}` })).toBeVisible();
+      const intro = main.locator('.service-purpose');
+      await expect(intro.getByRole('heading', { name: 'Spaces We Clean' })).toHaveCount(0);
+      await expect(intro.locator('#service-purpose-title .natural-underline')).toHaveText(property);
+      await expect(intro.locator('.service-purpose-copy > p')).toHaveCount(4);
+      const faq = intro.getByRole('region', { name: 'What to Know Before You Book' });
+      await expect(faq.getByRole('heading', { level: 4 })).toHaveCount(4);
+      const answers = await faq.locator('li > p').all();
+      expect(answers).toHaveLength(4);
+      for (const answer of answers) await expect(answer).toBeVisible();
+      await expect(faq.getByRole('button')).toHaveCount(0);
+      const included = intro.locator('.service-introduction-main').getByRole('region', { name: "What's Included in Every Clean" });
+      await expect(included.locator(':scope > ul > li')).toHaveCount(6);
+      await expect(main.getByRole('region', { name: 'Get 10% OFF Your First Cleaning' }).getByRole('button', { name: 'Claim Offer' })).toBeVisible();
+      await expect(main.locator('#process .section-head p, #why-homeowners-return .section-head p')).toHaveCount(0);
+      await expect(main.getByRole('link', { name: 'Request a FREE Estimate' })).toHaveAttribute('href', '#estimate-section');
+      await expect(main.locator('#bottom-estimate-form').getByRole('button', { name: 'Request a FREE Estimate' })).toBeVisible();
+      await expect(main.getByRole('heading', { name: 'Real Spaces, Real Cleaning Results' })).toBeVisible();
+      const sections = await main.evaluate(node => Array.from(node.children, element => ({
+        name: element.id || [...element.classList].find(name => ['industry-page-hero', 'service-purpose', 'estimate-section'].includes(name)),
+        color: getComputedStyle(element).backgroundColor,
+      })));
+      expect(sections.map(section => section.name)).toEqual([
+        'industry-page-hero', 'service-purpose', 'industry-first-clean-offer', 'process', 'customer-reviews', 'estimate-section',
+      ]);
+      expect(sections.slice(1).map(section => section.color)).toEqual([
+        'rgb(255, 255, 255)', 'rgb(18, 51, 84)', 'rgb(255, 255, 255)',
+        'rgb(18, 51, 84)', 'rgb(255, 255, 255)',
+      ]);
+    }
     const title = await page.title();
     expect(title).toMatch(/Premier Finish/i);
     expect(titles.has(title), `duplicate title: ${title}`).toBe(false);
@@ -244,20 +388,7 @@ test('provides the same six services in the mobile menu', async ({ page, isMobil
   test.skip(!isMobile, 'Mobile navigation behavior.');
   await page.goto('/');
   const header = page.getByRole('banner');
-  const bookNow = header.getByRole('link', { name: 'Book Now', exact: true });
-  await page.setViewportSize({ width: 600, height: 820 });
-  await expect(bookNow).toBeVisible();
-  await expect(bookNow.locator('svg[data-icon="calendar-check"]')).toHaveCount(1);
-  const actions = (await header.locator('.mobile-header-actions').boundingBox())!;
-  const logo = (await header.locator('.wordmark').boundingBox())!;
-  const menu = (await header.getByRole('button', { name: 'Open menu' }).boundingBox())!;
-  expect(logo.width).toBeGreaterThanOrEqual(140);
-  expect(Math.abs(
-    actions.x - (logo.x + logo.width) -
-    (menu.x - (actions.x + actions.width))
-  )).toBeLessThan(1);
   await page.setViewportSize({ width: 390, height: 820 });
-  await expect(bookNow).toBeHidden();
   await expect(header.getByRole('link', { name: 'Call Now', exact: true })).toHaveAttribute('href', 'tel:+13012001859');
   await header.getByRole('button', { name: 'Open menu' }).click();
   const nav = header.getByRole('navigation', { name: 'Mobile navigation' });
@@ -294,13 +425,15 @@ test('links each community to its own prerendered page and keeps My Bookings ava
     expect(response.status(), href).toBe(200);
     const html = await response.text();
     expect(html).toContain(`Cleaning Services in ${label} | Premier Finish Cleaning`);
+    expect(html).toContain(`aria-label="Professional Cleaning Services in ${label}"`);
     expect(html).not.toContain('Maryland');
   }));
   await links.first().click();
   await expect(page).toHaveURL(/\/service-areas\/bethesda$/);
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { name: 'Cleaning Services in Bethesda, MD', level: 1 })).toBeVisible();
-  await expect(main.locator('#hero-title .hero-title-subject')).toHaveText('Cleaning Services in');
+  await expect(main.getByRole('heading', { name: 'Professional Cleaning Services in Bethesda, MD', level: 1, exact: true })).toBeVisible();
+  await expect(main.locator('#hero-title .hero-title-subject')).toHaveText('Professional Cleaning Services in');
+  await expect(main.locator('#hero-title .hero-title-subject')).toHaveCSS('white-space', 'normal');
   await expect(main.locator('#hero-title .hero-title-location')).toHaveText('Bethesda, MD');
   await expect(main.locator('#hero-title .hero-city')).toHaveText('Bethesda');
   for (const id of ['services', 'why-choose-us', 'process', 'customer-reviews', 'estimate-section']) {
@@ -320,9 +453,9 @@ test('links each community to its own prerendered page and keeps My Bookings ava
 
 test('presents all six services from the homepage and preselects their pages', async ({ page, isMobile }) => {
   await page.goto('/');
-  const section = page.getByRole('region', { name: /Cleaning for the way you live/i });
-  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Cleaning for the Way You Live');
-  const learnMoreShadows: string[] = [];
+  const section = page.getByRole('region', { name: 'Cleaning That Fits Your Needs' });
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Cleaning That Fits Your Needs');
+  await expect(section.locator('.natural-underline')).toHaveText('Your Needs');
   for (const item of services) {
     const card = section.getByRole('article').filter({ hasText: item.name });
     await expect(card).toBeVisible();
@@ -330,19 +463,15 @@ test('presents all six services from the homepage and preselects their pages', a
     await expect(pricing).toHaveCount(item.prices.length > 0 ? 1 : 0);
     if (item.prices.length > 0) {
       await expect(pricing.locator('li')).toHaveText(item.prices.map(([label, amount]) => `${label}${amount}`));
+      expect(await pricing.evaluate(list => list.scrollWidth <= list.clientWidth)).toBe(true);
     }
     const learnMore = card.getByRole('link', { name: /Learn More/i });
     await expect(learnMore).toHaveAttribute('href', item.path);
-    await expect(learnMore).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    await learnMore.hover();
-    await expect.poll(() => learnMore.evaluate(element => {
-      const shadow = getComputedStyle(element).boxShadow;
-      return /rgba?\(255,\s*255,\s*255|color\(srgb 1 1 1/.test(shadow);
-    })).toBe(true);
-    learnMoreShadows.push(await learnMore.evaluate(element => getComputedStyle(element).boxShadow));
+    await expect(learnMore.locator(':scope > .animated-underline')).toHaveText('Learn More');
+    await expect(learnMore.locator(':scope > svg[data-icon="chevron-right"]')).toBeVisible();
   }
   await expect(section.locator('.service-pricing-note'))
-    .toHaveText('Starting prices; final pricing depends on home size, condition, and scope.');
+    .toHaveText('Starting prices vary by property size, condition, and scope. The amounts shown are residential starting prices. Request an estimate for commercial cleaning.');
   await expect(section).not.toContainText(/First-Time Cleaning|20% off|12% off|4% off|Inside Oven|Additional Square Footage/i);
 
   const exploreServices = page.getByRole('main').getByRole('link', { name: 'Explore Services', exact: true });
@@ -351,40 +480,12 @@ test('presents all six services from the homepage and preselects their pages', a
     const shadow = getComputedStyle(element).boxShadow;
     return /rgba?\(255,\s*255,\s*255|color\(srgb 1 1 1/.test(shadow);
   })).toBe(true);
-  const exploreServicesShadow = await exploreServices.evaluate(element => getComputedStyle(element).boxShadow);
-  expect(learnMoreShadows).toEqual(Array(services.length).fill(exploreServicesShadow));
 
-  const standards = page.getByRole('region', { name: 'Our Professional Cleaning Standards' });
-  const standardCards = standards.locator('.standard-card');
-  await expect(standardCards.getByRole('heading')).toHaveText([
-    'Exceptional Cleaning Quality',
-    'Thorough & Detailed Cleaning',
-    'Safe & Responsible Cleaning',
-    'Reliable & Consistent Service',
-    'Customized Home Cleaning',
-    'Customer Satisfaction',
-  ]);
-  await expect(standardCards.locator('p')).toHaveText([
-    'We deliver high-quality residential cleaning services with meticulous attention to detail, leaving your home fresh, spotless, and inviting.',
-    'From kitchens and bathrooms to bedrooms and living areas, our house cleaning services focus on removing dirt, dust, and buildup throughout your home.',
-    'We use effective cleaning products and responsible cleaning methods while respecting your household, belongings, and surfaces.',
-    'Our professional house cleaning services prioritize punctuality, dependability, and consistent results with every scheduled cleaning.',
-    'We tailor our residential cleaning services to your household’s unique needs, whether you require routine housekeeping, deep cleaning, or one-time cleaning services.',
-    'We are committed to providing exceptional home cleaning services through professional care, clear communication, and attention to your expectations.',
-  ]);
-  await expect(standardCards.locator('svg')).toHaveCount(0);
-  expect(await standards.evaluate(element => getComputedStyle(element, '::after').content)).toBe('none');
-  for (const card of await standardCards.all()) {
-    await expect(card).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    await expect(card.locator('h3')).toHaveCSS('color', 'rgb(18, 51, 84)');
-    expect(await card.locator('h3').evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(23.2);
-    await expect(card.locator('p')).toHaveCSS('color', 'rgb(18, 51, 84)');
-  }
-  await expect(page.getByRole('region', { name: /From Booking to Refresh/i })).toBeVisible();
+  await expect(page.getByRole('region', { name: /Professional Cleaning Made Simple/i })).toBeVisible();
   await expect(page.getByRole('main')).not.toContainText(/customer review|5-star|years of experience/i);
   const hero = page.locator('#home-hero');
-  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Cleaning Services in Montgomery County, MD');
-  await expect(hero.locator('#hero-title .hero-title-subject')).toHaveText('Cleaning Services in');
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Professional Cleaning Services in Montgomery County, MD');
+  await expect(hero.locator('#hero-title .hero-title-subject')).toHaveText('Professional Cleaning Services in');
   await expect(hero.locator('#hero-title .hero-title-location')).toHaveText('Montgomery County, MD');
   await expect(hero.locator('#hero-title .hero-city')).toHaveText('Montgomery County');
   await expect(hero.locator('.hero-trust-points li')).toHaveText([
@@ -400,13 +501,14 @@ test('presents all six services from the homepage and preselects their pages', a
     await expect(icon).toHaveAttribute('data-icon', trustIcons[index]);
     await expect(icon).toHaveAttribute('data-prefix', trustIconPrefixes[index]);
   }
-  const process = page.getByRole('region', { name: /From Booking to Refresh/i });
+  const process = page.getByRole('region', { name: /Professional Cleaning Made Simple/i });
+  await expect(process.locator('.natural-underline')).toHaveText('Made Simple');
   await expect(process.getByRole('heading', { level: 3 })).toHaveText([
     'Choose Your Service', 'Book Your Service', 'Leave the Cleaning to Us', 'Relax and Enjoy',
   ]);
   await expect(process.locator('.process-step p')).toHaveText([
     'Find the cleaning that fits your home. Request an estimate if you’d like to discuss the details first.',
-    'Use “Book a Cleaning” to check availability and confirm your appointment.',
+    'Book your residential cleaning online, confirm service details after an estimate, or finalize a commercial cleaning agreement.',
     'Sit back while our dedicated cleaning professionals transform your space with care, precision, and attention to detail.',
     'Experience the comfort of a spotless home, the freedom of more free time, and the joy of less stress.',
   ]);
@@ -432,7 +534,7 @@ test('presents all six services from the homepage and preselects their pages', a
   await expect(reviews.locator('.google-reviews-sources')).toHaveText('Google, Facebook, and Yelp reviews');
   for (const [platform, href, background, color] of [
     ['Google', 'https://www.google.com/', 'rgb(32, 33, 36)', 'rgb(255, 255, 255)'],
-    ['Facebook', 'https://www.facebook.com/', 'rgb(24, 119, 242)', 'rgb(255, 255, 255)'],
+    ['Facebook', 'https://www.facebook.com/people/Premier-Finish-Cleaning/61597249165738/', 'rgb(24, 119, 242)', 'rgb(255, 255, 255)'],
     ['Yelp', 'https://www.yelp.com/', 'rgb(211, 35, 35)', 'rgb(255, 255, 255)'],
   ] as const) {
     const action = reviews.getByRole('link', { name: `Review on ${platform}` });
@@ -466,7 +568,8 @@ test('presents all six services from the homepage and preselects their pages', a
     await expect(card).toHaveCount(1);
     await expect(card.locator('p')).toHaveCount(0);
   }
-  await expect(page.getByRole('heading', { name: 'Why Homeowners Keep Returning', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Real Spaces, Real Cleaning Results', level: 2 })).toBeVisible();
+  await expect(page.locator('#cleaning-gallery-title .natural-underline')).toHaveText('Real Cleaning Results');
   expect((await page.getByRole('main').evaluate(element => element.outerHTML)).toLowerCase()).not.toMatch(/illus(?:trat)/);
   for (const name of ['Book a Cleaning', 'Explore Services']) {
     const chevron = hero.getByRole('link', { name, exact: true }).locator('svg[data-icon="chevron-right"]');
@@ -491,10 +594,10 @@ test('links footer Explore to the homepage sections and supporting pages in orde
   await page.goto('/services/standard-cleaning');
   const explore = page.getByRole('contentinfo').locator('.footer-explore');
   await expect(explore.getByRole('link')).toHaveText([
-    'Available Services', 'Service Standards', 'Our Process', 'Reviews', 'About Us', 'Contact Us',
+    'Available Services', 'Who We Serve', 'Our Process', 'Reviews', 'About Us', 'Contact Us',
   ]);
 
-  for (const [label, id] of [['Available Services', 'services'], ['Reviews', 'customer-reviews']]) {
+  for (const [label, id] of [['Available Services', 'services'], ['Who We Serve', 'why-choose-us'], ['Reviews', 'customer-reviews']]) {
     await explore.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(`/#${id}`);
     await expect(page.locator(`#${id}`)).toBeInViewport();
@@ -519,8 +622,6 @@ test('prioritizes above-fold images and lazily loads below-fold imagery', async 
     await expect(image).toHaveAttribute('loading', 'lazy');
     await expect(image).toHaveAttribute('decoding', 'async');
   }
-  await expect(page.locator('.google-reviews-platform img')).toHaveAttribute('loading', 'lazy');
-  await expect(page.locator('.google-reviews-platform img')).toHaveAttribute('decoding', 'async');
   await expect(page.locator('.site-footer .wordmark img')).toHaveAttribute('loading', 'lazy');
   await expect(page.locator('.site-footer .wordmark img')).toHaveAttribute('decoding', 'async');
 });
@@ -540,7 +641,12 @@ test('reveals off-screen groups with Motion and respects reduced motion', async 
 });
 
 test('supports service FAQs and booking calls to action', async ({ page }) => {
-  for (const item of services) {
+  const audienceExamples = [
+    ['home kitchens', 'workplace breakrooms'], ['home kitchens', 'staff breakrooms'],
+    ['household routines', 'business'], ['individually hosted rentals', 'professionally managed units'],
+    ['vacant homes', 'business spaces'], ['home kitchen', 'staff kitchen'],
+  ];
+  for (const [index, item] of services.entries()) {
     await page.goto(item.path);
     const main = page.getByRole('main');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(item.heading);
@@ -555,16 +661,23 @@ test('supports service FAQs and booking calls to action', async ({ page }) => {
     await expect(page.locator('.service-page-hero .service-prices, .service-page-hero .service-price-note')).toHaveCount(0);
     await expect(page.locator('.hero-copy > p + .hero-google-rating .hero-review-logo')).toHaveCount(3);
     const purpose = main.locator('.service-purpose');
-    await expect(purpose.getByRole('heading', { name: `What Is ${item.name}?`, level: 2 })).toBeVisible();
-    await expect(purpose.locator('h2 .natural-underline')).toHaveText(item.name);
-    await expect(purpose.locator('.service-purpose-copy > p')).toHaveCount(2);
+    const included = main.getByRole('region', { name: "What's Included in Every Clean" });
+    await expect(included.locator('#service-project-title .natural-underline')).toHaveText('Every Clean');
+    for (const example of audienceExamples[index]) await expect(included).toContainText(example);
+    const introductionSubject = 'introductionSubject' in item ? item.introductionSubject : item.name;
+    const introductionHeading = `What Is a ${introductionSubject}?`;
+    await expect(purpose.getByRole('heading', { name: introductionHeading, level: 2, exact: true })).toHaveText(introductionHeading);
+    await expect(purpose.locator('h2 .natural-underline')).toHaveText(introductionSubject);
+    await expect(purpose.locator('.service-purpose-copy > p')).toHaveCount(/vacation-rental|specialty/.test(item.path) ? 5 : 4);
     for (const paragraph of await purpose.locator('.service-purpose-copy > p').all()) await expect(paragraph).not.toBeEmpty();
-    const audience = purpose.getByRole('complementary', { name: 'Who Is This Service For?' });
+    const audience = purpose.getByRole('complementary', { name: 'Is This Cleaning Service Right for You?' });
+    await expect(audience.locator('h3 .natural-underline')).toHaveText('Right for You?');
     await expect(audience).toHaveCSS('background-color', 'rgb(240, 247, 252)');
     await expect(purpose.locator('img')).toHaveCount(0);
     await expect(audience.getByRole('listitem')).toHaveCount(item.audienceCount);
     await expect(audience.locator('svg[data-icon="circle-check"]')).toHaveCount(item.audienceCount);
-    const related = purpose.getByRole('navigation', { name: 'Looking for Something Else?' });
+    const related = purpose.getByRole('navigation', { name: 'Find the Cleaning Service That Fits Your Needs' });
+    await expect(related.locator('h3 .natural-underline')).toHaveText('That Fits Your Needs');
     await expect(related).toHaveCSS('background-color', 'rgb(240, 247, 252)');
     const relatedRows = related.locator('.service-related-row');
     await expect(relatedRows).toHaveCount(5);
@@ -573,18 +686,21 @@ test('supports service FAQs and booking calls to action', async ({ page }) => {
       await expect(row.locator('.service-related-description')).not.toBeEmpty();
       await expect(row.locator('a > span[aria-hidden="true"]')).toHaveText('→');
     }
-    expect((await related.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')))).sort())
-      .toEqual(services.filter(service => service.path !== item.path).map(service => service.path).sort());
+    for (const other of services.filter(service => service.path !== item.path)) {
+      await expect(related.locator(`a[href="${other.path}"]`)).toHaveCount(1);
+    }
     await expect(purpose).not.toContainText(/dishwashing|\bdishes\b/i);
-    const faq = page.getByRole('region', { name: 'Frequently Asked Questions' });
+    const faq = page.getByRole('region', { name: 'What to Know Before You Book' });
+    await expect(faq.locator('#service-faq-title .natural-underline')).toHaveText('Before You Book');
     const first = faq.getByRole('button').first();
     await expect(first).toHaveAttribute('aria-expanded', 'false');
     await first.click();
     await expect(first).toHaveAttribute('aria-expanded', 'true');
     await first.click();
     await expect(first).toHaveAttribute('aria-expanded', 'false');
-    await expect(main.getByRole('heading', { name: 'What Homeowners Say About Our Services', level: 2 })).toBeVisible();
-    await expect(main.getByRole('heading', { name: 'Why Homeowners Keep Returning', level: 2 })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'Why Customers Keep Returning', level: 2 })).toBeVisible();
+    await expect(main.locator('#google-reviews-title .natural-underline')).toHaveText('Keep Returning');
+    await expect(main.getByRole('heading', { name: 'Real Spaces, Real Cleaning Results', level: 2 })).toBeVisible();
     const photoSources = await main.locator('#estimate-section .media-carousel-item img').evaluateAll(images =>
       [...new Set(images.map(image => image.getAttribute('src')))]
     );
@@ -654,20 +770,20 @@ test('uses Montgomery County business details and Contact message language', asy
   await expect(page.getByRole('main')).toContainText(/does not confirm|confirm.*availability/i);
 });
 
-test('renders the approved footer identity and generic social destinations', async ({ page }) => {
+test('renders the approved footer identity and social destinations', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
   await expect(footer).toContainText('Premier Finish Cleaning');
   await expect(footer.locator('a[href^="/service-areas/"]')).toHaveCount(0);
   await expect(footer.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
     'href',
-    'https://www.facebook.com/'
+    'https://www.facebook.com/people/Premier-Finish-Cleaning/61597249165738/'
   );
-  await expect(footer.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+  await expect(footer.getByRole('link', { name: 'Instagram' })).toHaveCount(0);
+  await expect(footer.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
     'href',
-    'https://www.instagram.com/'
+    'https://www.linkedin.com/company/premier-finish-cleaning/home/?viewAsMember=true'
   );
-  await expect(footer.getByRole('link', { name: 'LinkedIn' })).toHaveCount(0);
 });
 
 test.describe('with JavaScript disabled', () => {
@@ -687,4 +803,18 @@ test.describe('with JavaScript disabled', () => {
       'a[href="mailto:support@premierfinishcleaning.com"]'
     )).toBeVisible();
   });
+});
+
+test('presents residential and commercial cleaning on the About page', async ({ page }) => {
+  await page.goto('/about');
+  const story = page.getByRole('region', { name: 'Our Story' });
+  await expect(story).toContainText('residential and commercial cleaning');
+  await expect(page.getByRole('region', { name: 'Our Mission' })).toContainText('helping businesses');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /residential and commercial cleaning/);
+  const links = story.locator('a');
+  await expect(links).toHaveCount(services.length);
+  for (const [index, service] of services.entries()) {
+    await expect(links.nth(index)).toHaveAttribute('href', service.path);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

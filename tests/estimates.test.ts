@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { disclosureVersion } from '../src/shared/content';
+import { contactDisclosureVersion, disclosureVersion, priorContactDisclosureVersion, priorEstimateDisclosureVersion } from '../src/shared/content';
 import {
   descriptionLimit,
   estimateFormIds,
@@ -12,6 +12,7 @@ const request = {
   phone: '(240) 555-0142',
   zip: '20850',
   category: 'standard',
+  propertyType: 'residential-cleaning',
   description: 'Routine cleaning request.\r\nPlease call to confirm.',
   key: '472e8c2d-74af-4791-b8ea-a2d880405e3b',
   source: 'hero',
@@ -28,6 +29,29 @@ describe('booking request intake', () => {
         description: 'Routine cleaning request.\nPlease call to confirm.',
       },
     });
+  });
+
+  it('accepts legacy requests and validates optional organization names', () => {
+    expect(validateEstimate(request)).toMatchObject({ ok: true, data: { organization: '' } });
+    expect(validateEstimate({ ...request, organization: ' Oakview Property Management ' }))
+      .toMatchObject({ ok: true, data: { organization: 'Oakview Property Management' } });
+    for (const organization of ['Oakview\nProperty Management', 'a'.repeat(101)]) {
+      expect(validateEstimate({ ...request, organization }))
+        .toMatchObject({ ok: false, fields: { organization: expect.any(String) } });
+    }
+  });
+
+  it('requires known property types in new estimate and contact payloads and accepts older payloads', () => {
+    const { propertyType, ...older } = request;
+    const contact = { ...older, source: 'contact', formId: estimateFormIds.contact };
+    expect(validateEstimate({ ...older, disclosureVersion: priorEstimateDisclosureVersion }).ok).toBe(true);
+    expect(validateEstimate({ ...contact, disclosureVersion: priorContactDisclosureVersion }).ok).toBe(true);
+    for (const body of [older, { ...contact, disclosureVersion: contactDisclosureVersion }]) {
+      expect(validateEstimate(body)).toMatchObject({ ok: false, fields: { propertyType: expect.any(String) } });
+      expect(validateEstimate({ ...body, propertyType })).toMatchObject({ ok: true, data: { propertyType } });
+      expect(validateEstimate({ ...body, propertyType: 'other' })).toMatchObject({ ok: true, data: { propertyType: 'other' } });
+      expect(validateEstimate({ ...body, propertyType: 'unknown' })).toMatchObject({ ok: false, fields: { propertyType: expect.any(String) } });
+    }
   });
 
   it.each(['standard', 'deep', 'recurring', 'vacation-rental', 'move', 'specialty'])(

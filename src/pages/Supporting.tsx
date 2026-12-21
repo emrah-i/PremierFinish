@@ -6,6 +6,7 @@ import { site } from '../shared/content';
 
 export function Contact() {
   const timeZoneLabel = useBusinessHoursTimeZone('long');
+  const timeZoneAbbreviation = () => timeZoneLabel().split(' ').map(word => word[0]).join('');
   return <main id="main-content" tabindex="-1" class="shell support-page contact-page" data-reveal-group="" data-reveal-children="">
     <section class="contact-details" aria-labelledby="contact-title">
       <h1 id="contact-title">Contact Us</h1>
@@ -16,9 +17,10 @@ export function Contact() {
       </section>
       <section class="contact-hours" aria-labelledby="contact-hours-title">
         <h2 id="contact-hours-title">Business Hours</h2>
-        <p>{timeZoneLabel()}</p>
         <dl>
-          <For each={Object.entries(site.businessHours)}>{([day, hours]) => <div><dt>{day}</dt><dd>{hours}</dd></div>}</For>
+          <For each={Object.entries(site.businessHours)}>{([day, hours]) => <div>
+            <dt>{day}</dt><dd>{hours} {timeZoneLabel()} ({timeZoneAbbreviation()})</dd>
+          </div>}</For>
         </dl>
       </section>
       <section class="contact-service-areas" aria-labelledby="contact-areas-title">
@@ -59,7 +61,7 @@ export function Legal(props: { type: 'privacy' | 'terms' }) {
       <p>This policy describes how {site.legalName}, doing business as {site.businessName}, handles information from website visitors and people who ask about residential cleaning.</p>
 
       <h2>Information We Collect</h2>
-      <p>When you send an estimate request or cleaning inquiry, we may collect the name, email address, phone number, ZIP code, cleaning service selection, and message you provide. We may also keep records of inquiries, communications, quotes, scheduling discussions, and contact preferences.</p>
+      <p>When you send an estimate request or cleaning inquiry, we may collect the name, email address, phone number, ZIP code, cleaning service selection, property type, and message you provide. We may also keep records of inquiries, communications, quotes, scheduling discussions, and contact preferences.</p>
       <p>When you claim a first-clean offer, the form asks for your full name, email address, phone number, ZIP code, and cleaning service selection. We use your name and email address to send the requested code and booking link.</p>
 
       <h2>How We Use Information</h2>
@@ -67,7 +69,7 @@ export function Legal(props: { type: 'privacy' | 'terms' }) {
 
       <h2>Website Usage and Local Drafts</h2>
       <p>We may process technical information, such as IP addresses, to operate and secure the site. When enabled, our analytics measure page visits and performance without receiving form entries.</p>
-      <p>Your browser may save draft entries on your device so forms can be refilled. After a successful submission, the site clears the service-specific fields and may retain contact information and ZIP code for future visits. You can remove saved entries by clearing this site’s data in your browser settings.</p>
+      <p>Your browser may save draft entries on your device so forms can be refilled. After a successful submission, the site clears the project fields, including the service and property type, and may retain contact information and ZIP code for future visits. You can remove saved entries by clearing this site’s data in your browser settings.</p>
 
       <h2>Service Providers and Disclosures</h2>
       <p>BookingKoala handles online scheduling and customer sign-in. Information you enter through its booking form or customer portal is submitted to BookingKoala for those services.</p>

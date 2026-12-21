@@ -1,5 +1,6 @@
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import BookingLink from './BookingLink';
+import { estimateRequestLabel } from './estimate/form-fields';
 import { Icon } from './Icon';
 
 const trustPoints = [
@@ -9,7 +10,7 @@ const trustPoints = [
   { label: 'Flexible Cleaning Schedules', icon: 'calendar-days' },
 ] as const;
 
-export default function HeroActions(props: { workHref: string }) {
+export default function HeroActions(props: { workHref: string; showEstimate?: boolean }) {
   function scrollToWork(event: MouseEvent) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -25,7 +26,9 @@ export default function HeroActions(props: { workHref: string }) {
 
   return <div class="hero-actions">
     <div class="hero-cta-buttons">
-      <BookingLink />
+      <Show when={props.showEstimate} fallback={<BookingLink />}>
+        <a class="button button-primary rounded industry-estimate-action" href="#estimate-section">{estimateRequestLabel} <Icon name="chevron-right" size={12} /></a>
+      </Show>
       <a class="button button-secondary button-white rounded" href={props.workHref} onClick={scrollToWork}>
         Explore Services <Icon name="chevron-right" size={12} />
       </a>

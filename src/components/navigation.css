@@ -12,7 +12,7 @@
 .contact-strip .header-phone { grid-column: 3; justify-self: end; white-space: nowrap; }
 a.header-phone { text-decoration: none; }
 .header-phone .animated-underline::after { bottom: -2px; }
-.mobile-nav, .mobile-header-actions { display: none; }
+.mobile-nav { display: none; }
 .site-header .call-fab {
   position: fixed;
   z-index: 5;
@@ -38,7 +38,6 @@ a.header-phone { text-decoration: none; }
   font: inherit;
   text-decoration: none;
 }
-.site-header .nav-booking-text { color: var(--color-brand-blue); }
 
 .desktop-nav, .mobile-nav {
   font-size: clamp(.875rem, 1.14vw, 1rem);
@@ -46,15 +45,14 @@ a.header-phone { text-decoration: none; }
   white-space: nowrap;
 }
 .desktop-nav { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 20px); }
-
-.nav-booking {
+.header-booking-action {
+  justify-self: end;
   width: auto;
   min-height: 44px;
   gap: 8px;
   padding: 9px 10px 9px 14px;
   font-size: inherit;
 }
-.header-booking-action { justify-self: end; }
 
 @media (min-width: 1280px) {
   .site-header .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
@@ -121,23 +119,6 @@ a.header-phone { text-decoration: none; }
   .contact-strip svg { width: 13px; height: 13px; }
   .header-hours > span { column-gap: 5px; }
   .site-header .wordmark img { width: clamp(158px, 25vw, 190px); max-width: none; margin-inline: -8px; }
-  .mobile-header-actions {
-    display: flex;
-    grid-column: 2;
-    align-items: center;
-    justify-self: center;
-    gap: 8px;
-    white-space: nowrap;
-  }
-  .mobile-header-actions .button {
-    width: auto;
-    min-height: 44px;
-    gap: 6px;
-    font-size: max(18px, 1.125rem);
-  }
-  .mobile-header-actions .button > span { transform: translateY(.5px); }
-  .mobile-header-actions svg { display: block; }
-
   .site-header .menu-toggle {
     display: grid;
     grid-column: 3;
@@ -187,10 +168,6 @@ a.header-phone { text-decoration: none; }
 @media (width < 380px) {
   .header-hours > span > span:not(.compact-hours) { display: none; }
   .header-hours .compact-hours { display: inline; }
-}
-
-@media (width < 600px) {
-  .mobile-booking-action { display: none; }
 }
 
 @media (600px <= width < 1280px) {

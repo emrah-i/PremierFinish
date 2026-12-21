@@ -1,18 +1,18 @@
 import { createContext, onCleanup, onMount, useContext, type ParentProps } from 'solid-js';
 import { createStore, reconcile, unwrap } from 'solid-js/store';
-import { descriptionLimit } from '../../shared/estimates';
+import { descriptionLimit, organizationLimit } from '../../shared/estimates';
 
 const storageKey = 'premier-finish-cleaning.form-draft';
 const fieldLimits = {
-  name: 201, firstName: 100, lastName: 100, email: 254, phone: 30, zip: 5,
-  category: 100, description: descriptionLimit, message: descriptionLimit,
+  name: 201, firstName: 100, lastName: 100, organization: organizationLimit, email: 254, phone: 30, zip: 5,
+  category: 100, propertyType: 100, description: descriptionLimit, message: descriptionLimit,
 };
 type Field = keyof typeof fieldLimits;
 type Entry = { value: string; revision: string };
 type Entries = Partial<Record<Field, Entry>>;
 type Changes = Partial<Record<Field, string | undefined>>;
 const fields = Object.keys(fieldLimits) as Field[];
-const projectFields = ['category', 'description', 'message'] as const;
+const projectFields = ['category', 'propertyType', 'description', 'message'] as const;
 
 function decode(raw: string | null): Entries | undefined {
   if (raw === null) return {};

@@ -13,8 +13,12 @@ const services = [
   ['/services/move-in-move-out-cleaning', 'move', 'Move-In &amp; Move-Out Cleaning'],
   ['/services/specialty-cleaning', 'specialty', 'Specialty Cleaning'],
 ];
+const industries = [
+  'residential-cleaning', 'offices-professional-spaces', 'apartments-condominiums', 'car-dealerships',
+  'retail-showrooms', 'medical-dental-offices', 'gyms-fitness-centers', 'churches-religious-facilities', 'schools-daycares',
+].map(slug => `/industries/${slug}`);
 const pages = ['/', '/about', '/contact', '/privacy', '/terms', '/book-a-cleaning', '/my-bookings',
-  '/service-areas/silver-spring', ...services.map(([path]) => path)];
+  '/service-areas/silver-spring', ...services.map(([path]) => path), ...industries];
 
 for (const path of pages) {
   const response = await get(path);
@@ -27,7 +31,17 @@ for (const path of pages) {
   assert.match(html, /Montgomery County/);
   assert.match(html, /Mon-Sat 9 AM-6 PM/);
   assert.match(html, /support@premierfinishcleaning\.com/);
-  assert.doesNotMatch(html, /Maryland/);
+  if (industries.includes(path)) {
+    assert.match(html, /Montgomery County, MD/);
+    assert.match(html, /id="process-title"/);
+    assert.match(html, /id="industry-faq-title"/);
+    const faq = html.match(/<section\b[^>]*\bid="industry-faq"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+    assert.equal((faq.match(/<h4>/g) ?? []).length, 4, path);
+    assert.doesNotMatch(html, /Spaces We Clean|id="service-faq-answer-/);
+    assert.match(html, /What's Included in [^<]*<span[^>]*>Every Clean/);
+    assert.match(html, /Get 10% OFF <\/span>Your First Cleaning/);
+    assert.match(html, /id="bottom-estimate-form"/);
+  }
   assert.doesNotMatch(html, /Frame &amp; Finish|Pittsburgh|Home Remodeling|Kitchen Remodeling|Basement Remodeling/);
   assert.doesNotMatch(html, /illus(?:trat)/i);
   assert.doesNotMatch(html, /class="sticky-estimate\b|id="(?:sticky-estimate-form|estimate-modal-form)"/);
@@ -50,9 +64,9 @@ for (const path of pages) {
     assert.ok(html.includes('Cleaning Services'));
     assert.ok(html.includes('class="hero-city">Montgomery County</span>'));
     assert.match(html, /, MD/);
-    assert.match(html, /Cleaning for/);
-    assert.match(html, /Our Professional Cleaning Standards/);
-    assert.match(html, /From Booking to Refresh/);
+    assert.match(html, /Cleaning That Fits/);
+    assert.match(html, /id="who-we-serve-title">Professional Cleaning for /);
+    assert.match(html, /Professional Cleaning/);
     for (const [servicePath] of services) assert.ok(html.includes(`href="${servicePath}"`));
   }
 
@@ -72,12 +86,12 @@ for (const path of pages) {
     assert.ok(html.includes(heading), `Missing service heading on ${path}`);
     assert.match(html, /id="service-purpose-title"/);
     assert.match(html, /class="natural-underline"/);
-    assert.match(html, /Who Is This Service For\?/);
-    assert.match(html, /Looking for Something Else\?/);
-    assert.match(html, /What’s Included/);
-    assert.match(html, /Frequently Asked Questions/);
-    assert.match(html, /What Homeowners Say About Our Services/);
-    assert.match(html, /Why Homeowners Keep Returning/);
+    assert.match(html, /Is This Cleaning Service [^<]*<span[^>]*>Right for You\?/);
+    assert.match(html, /Find the Cleaning Service [^<]*<span[^>]*>That Fits Your Needs/);
+    assert.match(html, /What's Included in [^<]*<span[^>]*>Every Clean/);
+    assert.match(html, /What to Know [^<]*<span[^>]*>Before You Book/);
+    assert.match(html, /Real Spaces, [^<]*<span[^>]*>Real Cleaning Results/);
+    assert.match(html, /Why Customers [^<]*<span[^>]*>Keep Returning/);
     assert.match(html, new RegExp(`<option[^>]*value="${category}" selected`));
     assert.ok(html.includes(`href="${path}" aria-current="page"`));
     let position = -1;
@@ -95,7 +109,7 @@ for (const path of pages) {
   }
 
   if (path === '/contact') {
-    assert.match(html, /<dt>Monday-Saturday<\/dt><dd>9 AM-6 PM<\/dd>/);
+    assert.match(html.replace(/<!--.*?-->/g, ''), /<dt>Monday-Saturday<\/dt><dd>9 AM-6 PM Eastern Time \(ET\)<\/dd>/);
     assert.match(html, /id="contact-form"/);
   }
 }

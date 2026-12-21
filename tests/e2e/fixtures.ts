@@ -9,13 +9,14 @@ export const customer = {
   phone: '2405550142',
   zip: '20850',
   category: 'standard',
+  propertyType: 'residential-cleaning',
   description: 'Please tell me about availability for a residential cleaning.',
 };
 export const formattedPhone = '+1 (240) 555-0142';
 export const bookingButton = /^Book a Cleaning$/i;
 export const service = (form: Locator) => form.getByLabel('Cleaning Service');
 export const message = (form: Locator) => form.getByLabel('Message', { exact: true });
-export const submitEstimate = (form: Locator) => form.getByRole('button', { name: 'Request an Estimate', exact: true });
+export const submitEstimate = (form: Locator) => form.getByRole('button', { name: 'Request a FREE Estimate', exact: true });
 export const submitMessage = (form: Locator) => form.getByRole('button', { name: 'Send Message', exact: true });
 export const submission = (request: Request) => request.postDataJSON() as EstimateRequest;
 
@@ -100,6 +101,8 @@ export async function fillRequest(form: Locator, overrides: Partial<EstimateFiel
   await form.getByLabel('Phone Number', { exact: true }).fill(values.phone);
   await form.getByLabel('ZIP Code').fill(values.zip);
   await service(form).selectOption(values.category);
+  const property = form.getByLabel('Property Type', { exact: true });
+  if (overrides.propertyType !== undefined || !await property.inputValue()) await property.selectOption(values.propertyType);
   if (contact) await message(form).fill(values.description);
 }
 
