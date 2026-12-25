@@ -240,7 +240,7 @@ textarea { resize: vertical; }
 .footer-main li, .footer-main a:not(.button) { font-size: .91rem; }
 .footer-main li { margin-block: 7px; line-height: 22px; }
 .contact-links { display: grid; gap: 8px; }
-.contact-links > :is(a, span) { display: inline-flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
+.contact-links > :is(a, span) { display: inline-flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; text-wrap: balance; }
 .contact-links a { text-decoration: none; }
 .contact-page .contact-email { text-decoration: none; }
 .site-footer .contact-links a { text-decoration: none; }

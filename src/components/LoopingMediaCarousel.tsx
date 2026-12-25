@@ -18,7 +18,7 @@ export default function LoopingMediaCarousel<T extends GalleryPhoto>(props: {
   const multiple = count > 1;
   // The desktop service strip shows three photos at once, so it needs extra slides to loop.
   const slides = [...props.items, ...(props.variant === 'services' && multiple ? props.items : [])];
-  const autoScroll = AutoScroll({ speed: 1, startDelay: 800, playOnInit: false, stopOnFocusIn: false });
+  const autoScroll = AutoScroll({ speed: 1.3, startDelay: 800, playOnInit: false, stopOnFocusIn: false });
   const widths = new WeakMap<Element, number>();
   let resizeFrame: number | undefined;
   const [viewportRef, emblaApi] = createEmblaCarousel(

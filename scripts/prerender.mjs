@@ -23,11 +23,15 @@ for (const path of Object.keys(pages)) {
     page.canonical && `<link rel="canonical" href="${escape(page.canonical)}" />`,
     page.noindex && '<meta name="robots" content="noindex, nofollow" />',
     '<meta property="og:type" content="website" />',
+    '<meta property="og:locale" content="en_US" />',
+    `<meta property="og:site_name" content="${escape(page.siteName)}" />`,
     `<meta property="og:title" content="${escape(page.title)}" />`,
     `<meta property="og:description" content="${escape(page.description)}" />`,
     page.canonical && `<meta property="og:url" content="${escape(page.canonical)}" />`,
     page.image && `<meta property="og:image" content="${escape(page.image)}" />`,
-    page.organization && `<script type="application/ld+json">${JSON.stringify(page.organization).replaceAll('<', '\\u003c')}</script>`,
+    page.image && `<meta property="og:image:alt" content="${escape(page.imageAlt)}" />`,
+    page.image && '<meta name="twitter:card" content="summary_large_image" />',
+    page.structuredData && `<script type="application/ld+json">${JSON.stringify(page.structuredData).replaceAll('<', '\\u003c')}</script>`,
   ].filter(Boolean).join('\n');
   const html = template
     .replace(/<title>.*?<\/title>/, () => `<title>${escape(page.title)}</title>`)

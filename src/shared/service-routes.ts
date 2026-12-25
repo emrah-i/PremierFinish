@@ -16,11 +16,11 @@ export function serviceHref(id: keyof typeof routeSlugs) {
 const serviceDetails = {
   standard: {
     navLabel: 'Standard Cleaning',
-    pageTitle: 'Standard Cleaning in Montgomery County, MD',
-    metaDescription: 'Request standard cleaning in Montgomery County, MD, for homes, offices, and other regularly maintained properties.',
+    pageTitle: 'Standard House & Office Cleaning in Montgomery County, MD',
+    metaDescription: 'Standard cleaning for homes and offices in Montgomery County, MD. Routine dusting, kitchens, bathrooms, and floors. Request a FREE estimate.',
     summary: 'Routine cleaning for homes and businesses, tailored to the spaces used most.',
     introduction: [
-      'Standard cleaning keeps already-maintained spaces presentable between deeper resets. In a home, that can mean dusting living areas, wiping kitchen surfaces, and cleaning bathrooms. In a workplace, it might mean reception floors, accessible breakroom counters, and shared restrooms.',
+      'Standard cleaning keeps well-maintained homes and businesses in Montgomery County, MD, presentable between deeper cleans. At home, that can mean dusting, wiping kitchen surfaces, and cleaning bathrooms. At work, it can mean reception floors, breakroom counters, and shared restrooms.',
       'Tell us which areas need the most attention, such as a busy entrance, and which rooms we can skip. For offices, let us know when shared spaces like the breakroom are free.',
       'Before scheduling, note restricted rooms, delicate surfaces, or areas where people or pets will be during the visit. We’ll agree on where the cleaner can work and how to enter the property.',
       'Mention accumulated buildup or individual tasks such as the inside of an appliance. We can discuss whether a deep cleaning or an approved add-on is a better fit for those priorities.',
@@ -51,11 +51,11 @@ const serviceDetails = {
   },
   deep: {
     navLabel: 'Deep Cleaning',
-    pageTitle: 'Deep Cleaning in Montgomery County, MD',
-    metaDescription: 'Request deep cleaning for homes and commercial properties in Montgomery County, MD. Address buildup, fixtures, and overlooked surfaces.',
+    pageTitle: 'Home & Office Deep Cleaning in Montgomery County, MD',
+    metaDescription: 'Deep cleaning for homes and businesses in Montgomery County, MD. We focus on buildup, baseboards, fixtures, and overlooked details. Request a FREE estimate.',
     summary: 'Extra time for buildup and areas that need more attention in homes or businesses.',
     introduction: [
-      'Deep cleaning gives extra attention to buildup and reachable details that routine visits can miss. Think baseboards and ledges at home, or floor edges and fixtures around a workplace breakroom or reception area.',
+      'Deep cleaning tackles buildup and reachable details that routine visits can miss in Montgomery County homes and businesses. Think baseboards and ledges at home, or floor edges and fixtures in a workplace breakroom.',
       'A deeper visit can make sense after a long gap between cleanings, before an event, or before starting a regular schedule. Show us where buildup is most noticeable and which areas you want done first.',
       'Tell us which spaces will be empty, which surfaces need special care, and what we can reach around furniture or fixtures. That helps us confirm the scope and allow enough time for your priorities.',
       'Individual tasks such as cleaning inside an oven or refrigerator can be discussed separately. We confirm those items and any access requirements in advance so you know which details the visit covers.',
@@ -86,11 +86,11 @@ const serviceDetails = {
   },
   recurring: {
     navLabel: 'Recurring Cleaning',
-    pageTitle: 'Recurring Cleaning in Montgomery County, MD',
-    metaDescription: 'Arrange recurring home or commercial cleaning in Montgomery County, MD, with a custom schedule based on property use and cleaning needs.',
+    pageTitle: 'Recurring Home & Office Cleaning in Montgomery County, MD',
+    metaDescription: 'Recurring cleaning for homes and businesses in Montgomery County, MD, with a visit schedule and checklist built around your property. Request a FREE estimate.',
     summary: 'Regular cleaning for homes and businesses on a schedule tailored to the property.',
     introduction: [
-      'Recurring cleaning maintains a home or business on an agreed schedule. Start with the rooms and tasks you want covered every visit, such as home kitchens and baths or staff breakrooms and shared restrooms.',
+      'Recurring cleaning maintains your Montgomery County home or business on an agreed schedule. Start with the rooms and tasks you want covered every visit, such as kitchens, bathrooms, or staff breakrooms.',
       'Visit frequency depends on how the property is used and when it’s available. An entry that sees daily foot traffic may need more attention than a seldom-used room, and selected detail work can go on rotation.',
       'For commercial properties, request a FREE ASSESSMENT on site. We can discuss preliminary pricing at the walkthrough and agree on the price of an initial paid standard or deep cleaning before it takes place. After that visit, we send you a recurring proposal with the cleaning scope, schedule, and fixed monthly price.',
       'Before regular visits start, confirm entry and lockup instructions, room availability, and any areas we should leave alone. We can review the plan with you when occupancy or priorities change.',
@@ -123,10 +123,10 @@ const serviceDetails = {
     navLabel: 'Airbnb & Vacation Rentals',
     introductionSubject: 'Vacation Rental Turnover',
     pageTitle: 'Airbnb & Vacation Rental Cleaning in Montgomery County, MD',
-    metaDescription: 'Request vacation rental turnover cleaning in Montgomery County, MD, for individually hosted homes and professionally managed properties.',
+    metaDescription: 'Airbnb and vacation rental turnover cleaning in Montgomery County, MD. Kitchens, bathrooms, bedrooms, and floors between stays. Request a FREE estimate.',
     summary: 'Between-stay cleaning for individual hosts and businesses managing furnished vacation rentals.',
     introduction: [
-      'Vacation rental cleaning prepares furnished properties for incoming guests. For individual hosts and short-term rental businesses, the checklist can cover bedrooms, kitchens, bathrooms, floors, and shared living areas.',
+      'Airbnb and vacation rental cleaning prepares furnished Montgomery County properties for incoming guests. For hosts and property managers, the checklist can cover bedrooms, kitchens, bathrooms, floors, and living areas.',
       'Share checkout and arrival times for each unit. Flag tight turnovers, occupied rooms, and any owner’s closets or storage areas that should stay closed.',
       'Tell us in advance which beds to reset and leave clean replacement linens on site. Laundry, restocking, and inventory checks are outside the routine turnover checklist.',
       'Share entry and lockup instructions, including how to handle keys or access codes. For multiple units, confirm which are ready first and how access differs.',
@@ -160,10 +160,10 @@ const serviceDetails = {
     navLabel: 'Move-In & Move-Out',
     introductionSubject: 'Move-In or Move-Out Cleaning',
     pageTitle: 'Move-In & Move-Out Cleaning in Montgomery County, MD',
-    metaDescription: 'Request move-in or move-out cleaning for homes, rentals, and vacant business spaces in Montgomery County, MD.',
+    metaDescription: 'Move-in and move-out cleaning in Montgomery County, MD, for homes, rentals, and vacant offices before the keys change hands. Request a FREE estimate.',
     summary: 'Prepare a vacant home or business space for its next occupants.',
     introduction: [
-      'Move-in and move-out cleaning prepares a home or business space for a change in occupancy. An empty or nearly empty property gives the cleaner better access to reachable trim, floors, fixtures, and corners.',
+      'Move-in and move-out cleaning prepares a Montgomery County home, rental, or business space for its next occupants. An empty or nearly empty property gives the cleaner better access to trim, floors, fixtures, and corners.',
       'Share the handover date and specify whether you’re leaving a rental, moving into a home, or preparing an office for its next tenant. Flag high-priority spaces and anything the lease or walkthrough calls out.',
       'Before scheduling, confirm when movers will finish, when utilities will be available, and which belongings will remain. Let us know how to access the property and which rooms should be left alone.',
       'We’ll confirm the areas to clean and any separately quoted tasks, such as cabinet or appliance interiors, so the visit can fit between move day and handover.',
@@ -194,11 +194,11 @@ const serviceDetails = {
   },
   specialty: {
     navLabel: 'Specialty Cleaning',
-    pageTitle: 'Specialty Cleaning in Montgomery County, MD',
-    metaDescription: 'Request quote-based specialty cleaning for homes and businesses in Montgomery County, MD, including approved interior glass, cabinets, and appliance tasks.',
+    pageTitle: 'Specialty Cleaning & Add-Ons in Montgomery County, MD',
+    metaDescription: 'Specialty cleaning in Montgomery County, MD, for ovens, refrigerators, cabinets, blinds, and interior windows in homes and businesses. Request a FREE estimate.',
     summary: 'Add focused, quote-based tasks to cleaning for your home or business.',
     introduction: [
-      'Specialty cleaning focuses on a particular task in a home or business, such as reachable interior glass, cleared cabinet shelves, or an approved appliance interior. Each task is scoped and priced individually.',
+      'Specialty cleaning handles specific tasks in Montgomery County homes and businesses, such as reachable interior glass, cleared cabinet shelves, or appliance interiors. Each task is scoped and priced individually.',
       'Tell us how many items you want cleaned and where they are. An office might have several interior partitions, while a home might have only a few panes. Identify any film, coating, or delicate finish in advance.',
       'For refrigerator, oven, or cabinet interiors, tell us which items need attention and when they’ll be clear and accessible. We’ll confirm what to remove before the visit so we can reach the agreed surfaces.',
       'Let us know if fixtures are out of safe reach or inside a room with access restrictions. Those details help us decide what’s suitable and agree on a realistic scope.',

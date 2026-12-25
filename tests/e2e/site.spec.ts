@@ -73,6 +73,11 @@ const industryPaths = [
   'retail-showrooms', 'medical-dental-offices', 'gyms-fitness-centers', 'churches-religious-facilities', 'schools-daycares',
 ].map(slug => `/industries/${slug}`);
 
+const industryGalleryLead = [
+  'Bathroom', 'Open Office', 'Building Lobby', 'Automotive Service Bay', 'Salon Styling Stations',
+  'Dental Treatment Room', 'Fitness Center', 'Building Lobby', 'Classroom',
+];
+
 test('links Who We Serve to the nine dedicated pages and preserves the booking action', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
@@ -112,7 +117,7 @@ test('links Who We Serve to the nine dedicated pages and preserves the booking a
   await expect(page.getByRole('main')).toContainText('fixed monthly price');
 });
 
-test('opens the dealership scope and shows FAQ answers without interaction', async ({ page }) => {
+test('opens the dealership scope and displays all FAQ answers inline', async ({ page }) => {
   await page.goto('/industries/car-dealerships');
   await page.getByRole('link', { name: 'Explore Services' }).click();
   await expect(page).toHaveURL(/#industry-services$/);
@@ -127,6 +132,9 @@ test('opens the dealership scope and shows FAQ answers without interaction', asy
 test('presents nine Who We Serve cards with distinct photos and appropriate destinations', async ({ page }) => {
   for (const path of ['/', '/service-areas/bethesda']) {
     await page.goto(path);
+    const gallery = page.getByRole('group', { name: 'Residential and commercial cleaning photo gallery' });
+    await expect(gallery.locator('figcaption').nth(0)).toHaveText('Bathroom');
+    await expect(gallery.locator('figcaption').nth(1)).toHaveText('Open Office');
     const section = page.getByRole('region', { name: 'Professional Cleaning for Every Space' });
     await expect(section.locator('#who-we-serve-title .natural-underline')).toHaveText('Every Space');
     await expect(page.locator('#services .section-head p, #why-choose-us .section-head p, #process .section-head p')).toHaveCount(0);
@@ -312,6 +320,18 @@ test('renders the complete prerendered route set with unique cleaning metadata',
       await expect(main.getByRole('link', { name: 'Request a FREE Estimate' })).toHaveAttribute('href', '#estimate-section');
       await expect(main.locator('#bottom-estimate-form').getByRole('button', { name: 'Request a FREE Estimate' })).toBeVisible();
       await expect(main.getByRole('heading', { name: 'Real Spaces, Real Cleaning Results' })).toBeVisible();
+      const residential = path === '/industries/residential-cleaning';
+      const gallery = main.locator('#estimate-section').getByRole('group', {
+        name: residential ? 'Residential cleaning services photo gallery' : 'Commercial cleaning photo gallery',
+      });
+      await expect(gallery.locator('figcaption').first()).toHaveText(industryGalleryLead[industryPaths.indexOf(path)]);
+      // Playwright's Firefox crashes if evaluateAll follows an earlier lookup of this named group.
+      const photoSources = await gallery.evaluate(element =>
+        [...new Set(Array.from(element.querySelectorAll<HTMLImageElement>('figure img'), image => image.src))],
+      );
+      expect(photoSources, path).toHaveLength(residential ? 20 : 26);
+      expect(photoSources.every(src => src.includes('/gallery-commercial-') === !residential), path).toBe(true);
+      await expect(gallery).not.toContainText(/illustrat/i);
       const sections = await main.evaluate(node => Array.from(node.children, element => ({
         name: element.id || [...element.classList].find(name => ['industry-page-hero', 'service-purpose', 'estimate-section'].includes(name)),
         color: getComputedStyle(element).backgroundColor,
@@ -669,6 +689,11 @@ test('supports service FAQs and booking calls to action', async ({ page }) => {
     await expect(purpose.getByRole('heading', { name: introductionHeading, level: 2, exact: true })).toHaveText(introductionHeading);
     await expect(purpose.locator('h2 .natural-underline')).toHaveText(introductionSubject);
     await expect(purpose.locator('.service-purpose-copy > p')).toHaveCount(/vacation-rental|specialty/.test(item.path) ? 5 : 4);
+    if (item.path === '/services/recurring-cleaning') {
+      const assessment = purpose.locator('strong.natural-underline').filter({ hasText: 'FREE ASSESSMENT' });
+      await expect(assessment).toBeVisible();
+      expect(await assessment.evaluate(phrase => getComputedStyle(phrase, '::after').backgroundColor)).toBe('rgb(96, 181, 245)');
+    }
     for (const paragraph of await purpose.locator('.service-purpose-copy > p').all()) await expect(paragraph).not.toBeEmpty();
     const audience = purpose.getByRole('complementary', { name: 'Is This Cleaning Service Right for You?' });
     await expect(audience.locator('h3 .natural-underline')).toHaveText('Right for You?');
@@ -704,7 +729,8 @@ test('supports service FAQs and booking calls to action', async ({ page }) => {
     const photoSources = await main.locator('#estimate-section .media-carousel-item img').evaluateAll(images =>
       [...new Set(images.map(image => image.getAttribute('src')))]
     );
-    expect(photoSources).toHaveLength(20);
+    expect(photoSources).toHaveLength(24);
+    expect(photoSources.filter(source => source?.startsWith('/images/gallery-commercial-'))).toHaveLength(4);
     expect(photoSources.every(source => /^\/images\/gallery-[a-z0-9-]+\.webp$/.test(source ?? ''))).toBe(true);
     await expect(main.locator(
       '.service-page-hero, .service-purpose, #service-details, .service-faq, #customer-reviews, .estimate-section'
@@ -743,10 +769,13 @@ test('keeps vacation-rental promises limited to cleaning-first service', async (
   await expect(page.locator('.hero-photo')).toHaveAttribute('src', '/images/vacation-rental-cleaning.webp');
 });
 
-test('uses Montgomery County business details and Contact message language', async ({ page }) => {
+test('uses the business address, phone, and Contact message language', async ({ page }) => {
   await page.goto('/contact');
   const main = page.getByRole('main');
-  await expect(main).toContainText('Montgomery County, MD');
+  await expect(page.locator('.header-location')).toHaveText('11824 Coakley Cir, Rockville, MD');
+  for (const area of [main, page.getByRole('contentinfo')]) {
+    await expect(area.locator('.contact-links')).toContainText('11824 Coakley Cir, Rockville, MD 20852');
+  }
   for (const area of [page.getByRole('banner'), main, page.getByRole('contentinfo')]) {
     await expect(area.getByRole('link', { name: '(301) 200-1859', exact: true })).toHaveAttribute('href', 'tel:+13012001859');
   }

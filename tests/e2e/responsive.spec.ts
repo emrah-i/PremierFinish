@@ -19,9 +19,10 @@ const routes = [
   '/terms',
 ];
 
-test('has no horizontal overflow from 320 through 1440 pixels', async ({ page }) => {
-  test.setTimeout(75_000);
-  for (const width of [320, 390, 768, 860, 861, 1100, 1280, 1440]) {
+// One test per width, so the image checks on every page run in parallel and stay within the time limit.
+for (const width of [320, 390, 768, 860, 861, 1100, 1280, 1440]) {
+  test(`has no horizontal overflow at ${width} pixels`, async ({ page }) => {
+    test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 900 });
     for (const path of routes) {
       await page.goto(path);
@@ -48,8 +49,8 @@ test('has no horizontal overflow from 320 through 1440 pixels', async ({ page })
         )).toBeGreaterThan(0);
       }
     }
-  }
-});
+  });
+}
 
 test('combines service copy and audience beside related services', async ({ page }) => {
   for (const [width, stacked, audienceColumns] of [
@@ -89,7 +90,9 @@ test('combines service copy and audience beside related services', async ({ page
         expect(linkBox.y).toBeGreaterThan(textBox.y + textBox.height);
       } else {
         expect(Math.abs(rowBox.x + rowBox.width - (linkBox.x + linkBox.width))).toBeLessThan(1);
-        expect(Math.abs(linkBox.y - textBox.y)).toBeLessThan(1);
+        const linkY = stacked ? linkBox.y : linkBox.y + linkBox.height / 2;
+        const textY = stacked ? textBox.y : textBox.y + textBox.height / 2;
+        expect(Math.abs(linkY - textY)).toBeLessThan(1);
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
@@ -110,8 +113,9 @@ test('keeps related-service links beside questions until the panel narrows', asy
       });
       const rows = await panel.locator('.service-related-row').all();
       for (const [index, row] of rows.entries()) {
-        await expect(row).toHaveCSS('padding-top', width >= 1280 ? '20px' : '18px');
-        await expect(row).toHaveCSS('padding-bottom', width >= 1280 ? '20px' : index === rows.length - 1 ? '0px' : '18px');
+        const rowPadding = width >= 1280 ? '12px' : '18px';
+        await expect(row).toHaveCSS('padding-top', rowPadding);
+        await expect(row).toHaveCSS('padding-bottom', index === rows.length - 1 ? '0px' : rowPadding);
         const rowBox = (await row.boundingBox())!;
         const textBox = (await row.locator(':scope > div').boundingBox())!;
         const linkBox = (await row.getByRole('link').boundingBox())!;
@@ -123,7 +127,9 @@ test('keeps related-service links beside questions until the panel narrows', asy
         } else {
           expect(columns, `${path} at ${width}px`).toBe(2);
           expect(Math.abs(rowBox.x + rowBox.width - (linkBox.x + linkBox.width))).toBeLessThan(1);
-          expect(Math.abs(linkBox.y - textBox.y)).toBeLessThan(1);
+          const linkY = width < 1280 ? linkBox.y : linkBox.y + linkBox.height / 2;
+          const textY = width < 1280 ? textBox.y : textBox.y + textBox.height / 2;
+          expect(Math.abs(linkY - textY)).toBeLessThan(1);
         }
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
@@ -152,7 +158,8 @@ test('keeps tablet and desktop service introduction headings on one line', async
     for (const path of servicePaths) {
       await page.goto(path);
       const heading = page.locator('#service-purpose-title');
-      await expect(heading).toHaveCSS('white-space', 'nowrap');
+      expect(await heading.evaluate(element =>
+        Math.round(element.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(element).lineHeight))), `${path} lines at ${width}px`).toBe(1);
       expect(await heading.evaluate(element => element.scrollWidth <= element.clientWidth + 1), `${path} at ${width}px`).toBe(true);
     }
   }
@@ -163,14 +170,10 @@ test('keeps tablet and desktop service introduction headings on one line', async
     await page.goto(path);
     sizes.push(await page.locator('#service-purpose-title').evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize)));
   }
-  expect(sizes[1]).toBeGreaterThan(sizes[0]);
-  expect(sizes[0]).toBeGreaterThan(sizes[3]);
-  expect(sizes[0]).toBe(sizes[2]);
-  expect(sizes[0]).toBe(sizes[5]);
-  expect(sizes[3]).toBe(sizes[4]);
+  expect(new Set(sizes).size, 'service headings share one size').toBe(1);
 });
 
-test('evenly fills the desktop related-services panel', async ({ page }) => {
+test('balances the top and bottom spacing of the desktop related-services panel', async ({ page }) => {
   const servicePaths = routes.filter(path => path.startsWith('/services/'));
 
   await page.setViewportSize({ width: 1279, height: 900 });
@@ -186,21 +189,36 @@ test('evenly fills the desktop related-services panel', async ({ page }) => {
       const panel = page.locator('.service-related');
       const list = panel.locator('.service-related-list');
       const rows = list.locator('.service-related-row');
-      await expect(panel).toHaveCSS('display', 'grid');
-      await expect(list).toHaveCSS('display', 'grid');
-      await expect(rows.last()).toHaveCSS('padding-bottom', '18px');
+      await expect(panel).toHaveCSS('display', 'flex');
+      await expect(list).toHaveCSS('display', 'flex');
+      await expect(rows.last()).toHaveCSS('padding-bottom', '0px');
       expect(await panel.evaluate(element => {
         const panelStyle = getComputedStyle(element);
-        const lastRowStyle = getComputedStyle(element.querySelector('.service-related-row:last-child')!);
-        return Math.abs(Number.parseFloat(panelStyle.paddingTop) - Number.parseFloat(panelStyle.paddingBottom) - Number.parseFloat(lastRowStyle.paddingBottom));
+        return Math.abs(Number.parseFloat(panelStyle.paddingTop) - Number.parseFloat(panelStyle.paddingBottom));
       }), `${path} at ${width}px`).toBeLessThanOrEqual(1);
-      const heights = await rows.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height));
-      expect(Math.max(...heights) - Math.min(...heights), `${path} at ${width}px`).toBeLessThanOrEqual(1);
-      expect(await panel.evaluate(element => {
-        const panelBox = element.getBoundingClientRect();
-        const listBox = element.querySelector('.service-related-list')!.getBoundingClientRect();
-        return Math.abs(panelBox.bottom - Number.parseFloat(getComputedStyle(element).paddingBottom) - listBox.bottom);
-      }), `${path} at ${width}px`).toBeLessThanOrEqual(1);
+      const spacing = await panel.evaluate(element => {
+        const panel = element.getBoundingClientRect();
+        const heading = element.querySelector('.service-panel-heading')!.getBoundingClientRect();
+        const lastRow = element.querySelector('.service-related-row:last-child')!;
+        const lastContentBottom = Math.max(...Array.from(lastRow.children, child => child.getBoundingClientRect().bottom));
+        const rows = Array.from(element.querySelectorAll('.service-related-row'), row => {
+          const box = row.getBoundingClientRect();
+          const text = row.firstElementChild!.getBoundingClientRect();
+          return { above: text.top - box.top - Number.parseFloat(getComputedStyle(row).borderTopWidth), below: box.bottom - text.bottom };
+        });
+        return {
+          top: heading.top - panel.top, bottom: panel.bottom - lastContentBottom,
+          padding: Number.parseFloat(getComputedStyle(element).paddingTop), rows,
+        };
+      });
+      expect(spacing.bottom, `${path} at ${width}px`).toBeCloseTo(spacing.top, 0);
+      expect(Math.abs(spacing.top - spacing.padding), `${path} title at ${width}px`).toBeLessThanOrEqual(1);
+      for (const [index, row] of spacing.rows.entries()) {
+        expect(Math.abs(row.above - spacing.rows[0].above), `${path} row ${index + 1} at ${width}px`).toBeLessThanOrEqual(1);
+        if (index < spacing.rows.length - 1) {
+          expect(Math.abs(row.above - row.below), `${path} row ${index + 1} at ${width}px`).toBeLessThanOrEqual(1);
+        }
+      }
     }
   }
 });
@@ -494,11 +512,15 @@ test('uses consistent navigation and footer underline geometry', async ({ page }
     const underline = getComputedStyle(element, '::after');
     return {
       color: underline.backgroundColor,
-      gap: Math.round((parseFloat(underline.top) - element.getBoundingClientRect().height) * 100) / 100,
+      bottom: underline.bottom,
       height: underline.height,
-      transform: underline.transform,
+      width: underline.width,
     };
-  })).toEqual({ color: 'rgb(96, 181, 245)', gap: 3, height: '2px', transform: 'matrix(1, 0, 0, 1, 0, 0)' });
+  })).toEqual({ color: 'rgb(96, 181, 245)', bottom: '0px', height: '2px', width: '0px' });
+  await legalLink.hover();
+  await expect.poll(() => legalLink.evaluate(element =>
+    Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
+    .toBe(1000);
 });
 
 test('uses the full hero width below 1100px and keeps the desktop layout aligned', async ({ page }) => {
@@ -1042,6 +1064,8 @@ test('keeps both header rows pinned without a scrollbar, booking banner, or cove
   }
   await expect(topStrip.locator('.header-location > svg')).toHaveCSS('padding-bottom', '0.5px');
   await expect(topStrip.locator('.header-hours > svg')).toHaveCSS('padding-bottom', '0.5px');
+  await expect(topStrip.locator('.header-location > svg')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -0.63)');
+  await expect(topStrip.locator('.header-hours > svg')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -0.63)');
   for (const width of [320, 600, 1279]) {
     await page.setViewportSize({ width, height: 900 });
     const logo = header.locator('.wordmark img');
@@ -1426,7 +1450,7 @@ test('stabilizes responsive dropdowns and keeps their typography and columns con
 });
 
 test('keeps the industry introduction and process aligned across viewport sizes', async ({ page }) => {
-  for (const width of [320, 390, 820, 959, 960, 1440]) {
+  for (const width of [320, 390, 820, 959, 960, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/industries/car-dealerships');
     const intro = page.locator('.service-purpose');
@@ -1438,7 +1462,7 @@ test('keeps the industry introduction and process aligned across viewport sizes'
     if (width >= 1280) {
       expect(faq.x).toBeGreaterThan(copy.x + copy.width);
       expect(faq.y).toBeCloseTo(copy.y, 0);
-      expect(checklist.y + checklist.height).toBeGreaterThanOrEqual(faq.y + faq.height - 1);
+      expect(checklist.y + checklist.height).toBeCloseTo(faq.y + faq.height, 0);
     } else {
       expect(faq.x).toBeCloseTo(copy.x, 0);
       expect(faq.y).toBeGreaterThan(checklist.y + checklist.height);
@@ -1466,7 +1490,7 @@ test('keeps the industry introduction and process aligned across viewport sizes'
 
 test('aligns desktop introduction panels and preserves natural heights when stacked', async ({ page }) => {
   const paths = [...industryRoutes.map(route => route.href), ...routes.filter(path => path.startsWith('/services/'))];
-  for (const [width, height] of [[1280, 900], [1440, 900], [1680, 900], [1180, 820], [768, 1024], [390, 844]]) {
+  for (const [width, height] of [[1280, 900], [1440, 900], [1680, 900], [1920, 964], [1180, 820], [768, 1024], [390, 844]]) {
     await page.setViewportSize({ width, height });
     for (const path of paths) {
       await page.goto(path);
@@ -1492,6 +1516,7 @@ test('aligns desktop introduction panels and preserves natural heights when stac
         return {
           beforeLeft: beforeLeft.toJSON(), beforeSide: beforeSide.toJSON(), beforeChecklistBottom: beforeChecklist.bottom,
           afterChecklistBottom: checklist.getBoundingClientRect().bottom, rowsFit,
+          checklistHeightChange: checklist.getBoundingClientRect().height - beforeChecklist.height,
           afterLeft: afterLeft.toJSON(), afterSide: afterSide.toJSON(),
         };
       });
@@ -1502,6 +1527,7 @@ test('aligns desktop introduction panels and preserves natural heights when stac
         expect(Math.abs(layout.beforeChecklistBottom - layout.beforeSide.bottom), context).toBeLessThanOrEqual(1);
         expect(Math.abs(layout.afterChecklistBottom - layout.afterSide.bottom), context).toBeLessThanOrEqual(1);
         expect(layout.afterSide.height, context).toBeGreaterThan(layout.beforeSide.height);
+        expect(layout.checklistHeightChange, context).toBeCloseTo(0, 0);
       } else {
         expect(layout.afterSide.height, context).toBeCloseTo(layout.beforeSide.height, 0);
         expect(layout.beforeSide.top, context).toBeGreaterThan(layout.beforeLeft.bottom);

@@ -56,7 +56,7 @@ Use the existing cleaning-page pattern on Home, service areas, service details, 
 
 On Who We Serve pages, use the service introduction layout in the first white section. Put the cleaning overview and spaces served on the left, with the What’s Included checklist on the right. Stack them in that order on smaller screens. Follow with five property-specific FAQs on navy and a white timeline. The residential process has four steps. The commercial process has five steps in one row from 960 px, with a vertical timeline below that width.
 
-Finish cleaning pages with **What Homeowners Say About Our Services** on navy, then **Why Customers Keep Returning** with the gallery and estimate form on white, then the footer. Identify the reviews and gallery as residential when they appear on commercial pages.
+Finish cleaning pages with **What Homeowners Say About Our Services** on navy, then **Why Customers Keep Returning** with the gallery and estimate form on white, then the footer. Identify the reviews as residential on commercial pages. Show the full commercial photo collection on commercial industry pages, residential photos on the Residential Cleaning page, and a mix on the home and service pages.
 
 ## Brand and imagery
 

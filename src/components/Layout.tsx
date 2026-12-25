@@ -22,7 +22,8 @@ const socialLinks = [
   { name: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/company/premier-finish-cleaning/home/?viewAsMember=true' },
 ] as const;
 
-const primaryArea = site.serviceAreas[0];
+const shortAddress = `${site.address.street}, ${site.address.city}, ${site.address.state}`;
+const fullAddress = `${shortAddress} ${site.address.postalCode}`;
 const companyPhoneHref = site.phone && !site.phonePlaceholder ? `tel:${site.phone.replace(/[^+\d]/g, '')}` : undefined;
 
 export function ServiceAreaList() {
@@ -47,9 +48,7 @@ function CompanyPhone(props: { class?: string }) {
 }
 
 function HeaderLocation() {
-  return <Show when={primaryArea}>
-    <span class="header-location"><Icon name="pin" /><span>{site.address || primaryArea.shortName || primaryArea.name}</span></span>
-  </Show>;
+  return <span class="header-location"><Icon name="pin" /><span>{shortAddress}</span></span>;
 }
 
 function HeaderHours(props: { timeZone: string }) {
@@ -72,7 +71,7 @@ export function ContactLinks() {
         <Icon name="mail" /><span class="animated-underline">{site.email.slice(0, domainStart)}<wbr />{site.email.slice(domainStart)}</span>
       </a>
     </Show>
-    <span><Icon name="pin" />{site.address}</span>
+    <span><Icon name="pin" />{fullAddress}</span>
   </div>;
 }
 

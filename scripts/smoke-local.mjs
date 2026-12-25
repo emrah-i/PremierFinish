@@ -28,7 +28,7 @@ for (const path of pages) {
   assert.match(html, /<meta name="description" content="[^"]+"/);
   assert.match(html, /<meta property="og:title" content="[^"]*Premier Finish Cleaning/);
   assert.match(html, /<h1\b/);
-  assert.match(html, /Montgomery County/);
+  assert.match(html, /11824 Coakley Cir, Rockville, MD 20852/);
   assert.match(html, /Mon-Sat 9 AM-6 PM/);
   assert.match(html, /support@premierfinishcleaning\.com/);
   if (industries.includes(path)) {
@@ -105,7 +105,9 @@ for (const path of pages) {
     }
     const estimate = html.slice(html.indexOf('id="estimate-section"'), html.indexOf('id="bottom-estimate-form"'));
     const photoSources = new Set([...estimate.matchAll(/src="(\/images\/[^"]+\.webp)"/g)].map(match => match[1]));
-    assert.equal(photoSources.size, 20, `Expected 20 carousel photos on ${path}`);
+    const commercialPhotos = [...photoSources].filter(source => source.includes('/gallery-commercial-'));
+    assert.equal(commercialPhotos.length, 4, `Expected 4 commercial carousel photos on ${path}`);
+    assert.equal(photoSources.size, 24, `Expected 24 carousel photos on ${path}`);
   }
 
   if (path === '/contact') {

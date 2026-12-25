@@ -63,7 +63,7 @@ export default function Service(props: { service: ServiceRoute }) {
 
     <GoogleReviews />
 
-    <EstimateSection category={props.service.id}><BeforeAfterGallery /></EstimateSection>
+    <EstimateSection category={props.service.id}><BeforeAfterGallery service={props.service.id} /></EstimateSection>
   </main>;
 }
 

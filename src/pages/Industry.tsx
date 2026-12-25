@@ -89,7 +89,7 @@ export default function Industry(props: { industry: IndustryRoute; openFirstClea
     <GoogleReviews />
 
     <EstimateSection propertyType={props.industry.id} organizationPlaceholder={props.industry.organizationExample}>
-      <BeforeAfterGallery />
+      <BeforeAfterGallery industry={props.industry.id} />
     </EstimateSection>
   </main>;
 }

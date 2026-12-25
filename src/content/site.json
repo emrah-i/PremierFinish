@@ -16,7 +16,12 @@
   "email": "support@premierfinishcleaning.com",
   "phone": "+1 (301) 200-1859",
   "phonePlaceholder": false,
-  "address": "Montgomery County, MD",
+  "address": {
+    "street": "11824 Coakley Cir",
+    "city": "Rockville",
+    "state": "MD",
+    "postalCode": "20852"
+  },
   "businessHours": {
     "Monday-Saturday": "9 AM-6 PM"
   },

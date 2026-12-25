@@ -24,7 +24,7 @@ export default function ServiceIntroduction(props: ParentProps<{
     <div class="service-introduction-main">
       <div class="service-purpose-copy">
         <For each={props.service.introduction}>{paragraph => <p>
-          {paragraph.split('FREE ASSESSMENT').map((part, index) => <>{index > 0 && <span class="underline">FREE ASSESSMENT</span>}{part}</>)}
+          {paragraph.split('FREE ASSESSMENT').map((part, index) => <>{index > 0 && <strong class="natural-underline">FREE ASSESSMENT</strong>}{part}</>)}
         </p>}</For>
       </div>
 

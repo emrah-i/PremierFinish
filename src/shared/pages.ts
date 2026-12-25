@@ -16,7 +16,7 @@ export const pages: Record<string, readonly [title: string, description: string]
   '/terms': [`Terms and Conditions | ${titleBrand}`, 'Terms for booking residential cleaning online or requesting an estimate from Premier Finish Cleaning.'],
   '/404': [`Page Not Found | ${titleBrand}`, `Return to ${site.businessName}.`],
   ...Object.fromEntries(serviceRoutes.map(service => [service.href, [`${service.pageTitle} | ${titleBrand}`, service.metaDescription] as const])),
-  ...Object.fromEntries(industryRoutes.map(industry => [industry.href, [`${industry.title} | ${titleBrand}`, industry.description] as const])),
+  ...Object.fromEntries(industryRoutes.map(industry => [industry.href, [`${industry.title} | ${titleBrand}`, industry.metaDescription] as const])),
   ...Object.fromEntries(communityRoutes.map(community => [community.href, [
     `Cleaning Services in ${community.label} | ${titleBrand}`,
     `Explore commercial and residential cleaning in ${community.label}. Book a home cleaning online or request an estimate from ${titleBrand}.`,

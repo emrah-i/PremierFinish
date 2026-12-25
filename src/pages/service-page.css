@@ -24,6 +24,7 @@
 .service-purpose-copy p + p { margin-top: 16px; }
 .service-purpose .natural-underline { z-index: 0; }
 .service-purpose .natural-underline::after { z-index: -1; }
+.service-purpose-copy .natural-underline::after { bottom: 1px; height: 5px; }
 .service-introduction-panel { min-width: 0; padding: clamp(20px, 2.4vw, 32px); background: #f0f7fc; }
 .service-related { container-type: inline-size; }
 .service-introduction-panel h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); letter-spacing: -.025em; }
@@ -90,10 +91,12 @@
 .service-faq-panel p { max-width: 65ch; padding-bottom: 16px; color: #52504d; }
 
 @media (min-width: 1280px) {
-  :is(.service-introduction-main, .service-related, .industry-faq) { display: grid; grid-template-rows: auto 1fr; }
-  .service-related { padding-bottom: calc(clamp(20px, 2.4vw, 32px) - 20px); }
-  :is(.service-related-list, .industry-faq > ul) { display: grid; grid-auto-rows: minmax(min-content, 1fr); }
-  .service-related-list > .service-related-row { padding-block: 20px; }
+  .service-introduction-main { grid-template-rows: 1fr auto; }
+  .service-related, .service-related-list { display: flex; flex-direction: column; }
+  .service-related-list { flex: 1; margin-top: 16px; }
+  /* Spare height goes equally above and below each row; the panel padding is the last row's bottom space. */
+  .service-related-list > .service-related-row { flex: 2 1 auto; align-content: center; align-items: center; padding-block: 12px; }
+  .service-related-list > .service-related-row:last-child { flex-grow: 1; align-content: end; padding-bottom: 0; }
 }
 
 @media (max-width: 1279px) {
@@ -153,7 +156,9 @@
   .hero.service-page-hero h1 { max-width: 16ch; }
 }
 
-.industry-faq li { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--color-slate-light); }
+.industry-faq > ul { margin-top: 12px; }
+.industry-faq li { padding-block: 12px; border-top: 1px solid var(--color-slate-light); }
+.industry-faq li:last-child { padding-bottom: 0; }
 .industry-faq h4 { font-size: 1rem; font-weight: 700; }
 .industry-faq p { margin-top: 4px; color: #52504d; }
 .service-panel-heading .natural-underline::after { height: 6px; }
