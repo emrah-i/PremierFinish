@@ -15,8 +15,9 @@ const routes = [
   '/book-a-cleaning',
   '/my-bookings',
   '/service-areas/silver-spring',
-  '/privacy',
-  '/terms',
+  '/privacy-policy',
+  '/terms-and-conditions',
+  '/sms-consent',
 ];
 
 // One test per width, so the image checks on every page run in parallel and stay within the time limit.
@@ -506,8 +507,8 @@ test('uses consistent navigation and footer underline geometry', async ({ page }
     return { height: underline.height, mask: underline.maskImage };
   })).toEqual({ height: '11px', mask: expect.stringContaining('data:image/svg+xml') });
 
-  await page.goto('/privacy');
-  const legalLink = page.getByRole('main').getByRole('link', { name: 'support@premierfinishcleaning.com' });
+  await page.goto('/privacy-policy');
+  const legalLink = page.getByRole('main').getByRole('link', { name: 'support@premierfinishcleaning.com' }).last();
   expect(await legalLink.evaluate(element => {
     const underline = getComputedStyle(element, '::after');
     return {

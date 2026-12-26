@@ -17,7 +17,7 @@ const industries = [
   'residential-cleaning', 'offices-professional-spaces', 'apartments-condominiums', 'car-dealerships',
   'retail-showrooms', 'medical-dental-offices', 'gyms-fitness-centers', 'churches-religious-facilities', 'schools-daycares',
 ].map(slug => `/industries/${slug}`);
-const pages = ['/', '/about', '/contact', '/privacy', '/terms', '/book-a-cleaning', '/my-bookings',
+const pages = ['/', '/about', '/contact', '/privacy-policy', '/terms-and-conditions', '/sms-consent', '/book-a-cleaning', '/my-bookings',
   '/service-areas/silver-spring', ...services.map(([path]) => path), ...industries];
 
 for (const path of pages) {
@@ -124,6 +124,11 @@ for (const path of ['/missing-page', '/services/unknown']) {
 const legacySpecialty = await getWithoutRedirect('/services/specialty-cleaning-add-ons');
 assert.equal(legacySpecialty.status, 308);
 assert.equal(new URL(legacySpecialty.headers.get('location'), url).pathname, '/services/specialty-cleaning');
+for (const [from, to] of [['/privacy', '/privacy-policy'], ['/terms', '/terms-and-conditions']]) {
+  const redirect = await getWithoutRedirect(from);
+  assert.equal(redirect.status, 308);
+  assert.equal(new URL(redirect.headers.get('location'), url).pathname, to);
+}
 assert.equal((await get('/api/health')).status, 200);
 assert.equal((await get('/api/missing-endpoint')).status, 404);
 

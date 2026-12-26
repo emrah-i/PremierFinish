@@ -16,6 +16,7 @@
   "email": "support@premierfinishcleaning.com",
   "phone": "+1 (301) 200-1859",
   "phonePlaceholder": false,
+  "smsPhone": "",
   "address": {
     "street": "11824 Coakley Cir",
     "city": "Rockville",

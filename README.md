@@ -44,6 +44,10 @@ Set `phone` in `src/content/site.json` to update the sticky banner, floating cal
 
 The in-page estimate forms still submit to `POST /api/booking-requests`. It sends a business lead and a separate customer acknowledgment using a stable idempotency key. No database is used.
 
+## SMS consent
+
+The `/sms-consent` form saves each choice in the visitor's browser only. See [docs/sms-consent.md](docs/sms-consent.md) for the Twilio registration copy.
+
 ## BookingKoala
 
 In `src/content/site.json`, set `bookingKoala.embedUrl` to the HTTPS URL from the BookingKoala booking iframe, `bookingKoala.bookingUrl` to the public hosted booking link if it differs, and `bookingKoala.customerLoginUrl` to the public customer sign-in URL. BookingKoala lists these under **Settings → Design Forms & Website → Embed Forms**. Rebuild after adding the URLs so the generated frame policy allows the embed origin. Check both booking and sign-in with the store before publishing.

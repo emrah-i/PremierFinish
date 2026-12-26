@@ -5,6 +5,7 @@ import { bookingKoala } from '../shared/booking';
 import { preview, site } from '../shared/content';
 import { validateEstimate } from '../shared/estimates';
 import { firstCleanOfferAction, firstCleanOfferPath, validateFirstCleanOffer } from '../shared/first-clean-offer';
+import { privacyPolicyPath, termsPath } from '../shared/sms-consent';
 import type { Env } from './env';
 import { sendEstimateEmails, sendFirstCleanOffer } from './notifications';
 
@@ -68,6 +69,8 @@ function isHoneypot(input: unknown) {
 
 app.get('/api/health', context => context.json({ ok: true }));
 app.get('/services/specialty-cleaning-add-ons', context => context.redirect('/services/specialty-cleaning', 308));
+app.get('/privacy', context => context.redirect(privacyPolicyPath, 308));
+app.get('/terms', context => context.redirect(termsPath, 308));
 app.post('/api/booking-requests', intakeSizeLimit, intakeGuard('booking', unavailable, env => !!env.LEAD_EMAIL), async context => {
   const env = context.env;
   const local = context.get('localIntake');

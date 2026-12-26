@@ -240,18 +240,25 @@ test('preserves shared underline geometry, timing, states, and reduced motion', 
 
 test('styles all links on both legal pages with the shared underline', async ({ page }) => {
   const contactEmail = ['support@premierfinishcleaning.com', 'mailto:support@premierfinishcleaning.com'];
-  for (const path of ['/privacy', '/terms']) {
+  const contactPhone = ['(301) 200-1859', 'tel:+13012001859'];
+  for (const path of ['/privacy-policy', '/terms-and-conditions']) {
     await page.goto(path);
     const main = page.getByRole('main');
-    const links = path === '/privacy' ? [contactEmail] : [
+    // The SMS section and the closing Contact section each list the email address and phone number.
+    const contacts = [contactEmail, contactPhone, contactEmail, contactPhone];
+    const consent = ['Text Message Notifications', '/sms-consent'];
+    const links = path === '/privacy-policy' ? [consent, ...contacts, ['Terms and Conditions', '/terms-and-conditions']] : [
+      consent, ...contacts, ['Privacy Policy', '/privacy-policy'],
       ['Font Awesome Free', 'https://fontawesome.com/'],
       ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
-      contactEmail,
     ];
     await expect(main.getByRole('link')).toHaveCount(links.length);
-    for (const [name, href] of links) {
+    for (const [index, [name, href]] of links.entries()) {
+      // Focusing the previous link can scroll another one under a resting pointer.
+      await page.mouse.move(0, 0);
       await page.emulateMedia({ reducedMotion: 'no-preference' });
-      const link = main.getByRole('link', { name, exact: true });
+      const repeat = links.slice(0, index).filter(([earlier]) => earlier === name).length;
+      const link = main.getByRole('link', { name, exact: true }).nth(repeat);
       const underline = () => link.evaluate(element => {
         const style = getComputedStyle(element, '::after');
         return { width: parseFloat(style.width), duration: style.transitionDuration };
@@ -260,7 +267,7 @@ test('styles all links on both legal pages with the shared underline', async ({ 
       await expect(link).toHaveAttribute('href', href);
       await expect(link).toHaveCSS('font-weight', '700');
       await expect(link).toHaveCSS('text-decoration-line', 'none');
-      expect(await underline()).toEqual({ width: 0, duration: '0.125s' });
+      await expect.poll(underline).toEqual({ width: 0, duration: '0.125s' });
       await link.hover();
       await expect.poll(async () => (await underline()).width).toBeGreaterThan(0);
       await main.getByRole('heading', { name: 'Contact', exact: true }).hover();
@@ -286,8 +293,9 @@ test('renders the complete prerendered route set with unique cleaning metadata',
     '/contact',
     '/book-a-cleaning',
     '/my-bookings',
-    '/privacy',
-    '/terms',
+    '/privacy-policy',
+    '/terms-and-conditions',
+    '/sms-consent',
   ];
   const titles = new Set<string>();
   for (const path of paths) {
@@ -790,12 +798,12 @@ test('uses the business address, phone, and Contact message language', async ({ 
     await expect(main).toContainText(community);
   }
 
-  for (const path of ['/privacy', '/terms']) {
+  for (const path of ['/privacy-policy', '/terms-and-conditions']) {
     await page.goto(path);
     await expect(page.getByRole('main')).toContainText('EGS Cleaning LLC');
     await expect(page.getByRole('main')).toContainText(/estimate request|cleaning inquiry/i);
   }
-  await page.goto('/terms');
+  await page.goto('/terms-and-conditions');
   await expect(page.getByRole('main')).toContainText(/does not confirm|confirm.*availability/i);
 });
 

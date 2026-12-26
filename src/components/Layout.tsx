@@ -4,6 +4,7 @@ import { bookingKoala, bookingPath, myBookingsPath } from '../shared/booking';
 import { communityRoutes } from '../shared/service-areas';
 import { industryRoutes } from '../shared/industry-routes';
 import { serviceRoutes } from '../shared/service-routes';
+import { privacyPolicyPath, smsConsentPath, termsPath } from '../shared/sms-consent';
 import BookingLink from './BookingLink';
 import FooterOffers from './FooterOffers';
 import { Icon } from './Icon';
@@ -258,7 +259,7 @@ export function Footer(props: { registerOfferOpener: (open: (trigger: HTMLButton
         <div class="footer-social">
           <For each={socialLinks}>{link => <a href={link.href} target="_blank" rel="noopener" aria-label={link.name}><Icon name={link.icon} /></a>}</For>
         </div>
-        <div class="footer-legal"><a class="animated-underline" href="/privacy">Privacy Policy</a><a class="animated-underline" href="/terms">Terms and Conditions</a></div>
+        <div class="footer-legal"><a class="animated-underline" href={smsConsentPath}>Text Messages</a><a class="animated-underline" href={privacyPolicyPath}>Privacy Policy</a><a class="animated-underline" href={termsPath}>Terms and Conditions</a></div>
       </div>
     </div>
   </footer>;

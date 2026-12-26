@@ -8,11 +8,13 @@ import Service from './pages/Service';
 import Community from './pages/Community';
 import Industry from './pages/Industry';
 import { Booking, MyBookings } from './pages/Booking';
+import { SmsConsent } from './pages/SmsConsent';
 import { Contact, Legal, NotFound } from './pages/Supporting';
 import { findServiceRoute } from './shared/service-routes';
 import { findCommunityRoute } from './shared/service-areas';
 import { findIndustryRoute } from './shared/industry-routes';
 import { bookingPath, myBookingsPath } from './shared/booking';
+import { privacyPolicyPath, smsConsentPath, termsPath } from './shared/sms-consent';
 
 export default function App(props: { path: string }) {
   const path = () => props.path.replace(/\/$/, '') || '/';
@@ -35,14 +37,16 @@ export default function App(props: { path: string }) {
       <Match when={path() === '/contact'}><Contact /></Match>
       <Match when={path() === bookingPath}><Booking /></Match>
       <Match when={path() === myBookingsPath}><MyBookings /></Match>
-      <Match when={path() === '/privacy'}><Legal type="privacy" /></Match>
-      <Match when={path() === '/terms'}><Legal type="terms" /></Match>
+      <Match when={path() === privacyPolicyPath}><Legal type="privacy" /></Match>
+      <Match when={path() === smsConsentPath}><SmsConsent /></Match>
+      <Match when={path() === termsPath}><Legal type="terms" /></Match>
       <Match when={findServiceRoute(path())}>{service => <Service service={service()} />}</Match>
       <Match when={findCommunityRoute(path())}>{community => <Community community={community()} />}</Match>
       <Match when={findIndustryRoute(path())}>{industry => <Industry industry={industry()}
         openFirstCleanOffer={trigger => openFirstCleanOffer?.(trigger)} />}</Match>
     </Switch>
-    <Show when={showsCoupon()}>
+    {/* Keep the promotion away from the SMS opt-in, which covers service messages only. */}
+    <Show when={showsCoupon() && path() !== smsConsentPath}>
       <button type="button" class="first-clean-pill" aria-label="10% OFF Your First Clean" aria-haspopup="dialog"
         aria-controls="first-clean-offer" onClick={event => openFirstCleanOffer?.(event.currentTarget)}>
         <Icon name="tag" size={20} />

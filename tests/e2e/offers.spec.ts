@@ -63,7 +63,7 @@ test('reveals the floating coupon and opens the shared offer dialog', async ({ p
   await dialog.getByRole('button', { name: 'Close offer' }).click();
   await expect(pill).toBeFocused();
 
-  for (const path of ['/about', '/contact', '/book-a-cleaning', '/my-bookings', '/privacy', '/terms']) {
+  for (const path of ['/about', '/contact', '/book-a-cleaning', '/my-bookings', '/privacy-policy', '/terms-and-conditions']) {
     await page.goto(path);
     const footer = page.getByRole('contentinfo');
     const inView = await footer.evaluate(el => el.getBoundingClientRect().top <= innerHeight);
