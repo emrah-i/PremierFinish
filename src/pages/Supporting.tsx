@@ -37,7 +37,7 @@ export function Contact() {
 }
 
 const phoneLink = () => <a class="inline-link font-bold" href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}>{site.phone.replace(/^\+1\s*/, '')}</a>;
-const emailLink = () => <a class="inline-link font-bold" href={`mailto:${site.email}`}>{site.email}</a>;
+const emailLink = (email = site.email) => <a class="inline-link font-bold" href={`mailto:${email}`}>{email}</a>;
 
 function LastUpdated(props: { version: string }) {
   const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(props.version));
@@ -65,7 +65,7 @@ export function Legal(props: { type: 'privacy' | 'terms' }) {
       <p><strong>Message frequency:</strong> Message frequency varies based on your appointments and service requests.</p>
       <p><strong>Cost:</strong> Message and data rates may apply. Contact your wireless carrier with questions about your plan.</p>
       <p><strong>To opt out, reply STOP to any message.</strong> You may receive one message confirming that you are unsubscribed. After that, we will not send more texts unless you opt in again. You can also opt out by email or phone using the contact details below.</p>
-      <p><strong>For help, reply HELP to any message</strong>, email {emailLink()}, or call {phoneLink()}.</p>
+      <p><strong>For help, reply HELP to any message</strong>, email {emailLink(site.supportEmail)}, or call {phoneLink()}.</p>
       <p><strong>Delivery:</strong> Carriers are not liable for any delayed or undelivered messages. Delivery depends on your carrier, device, and coverage.</p>
       <p>Our <a class="inline-link font-bold" href={privacyPolicyPath}>Privacy Policy</a> explains how we handle your mobile number and SMS consent.</p>
 
@@ -97,7 +97,7 @@ export function Legal(props: { type: 'privacy' | 'terms' }) {
       <p><strong>How we use your mobile number:</strong> If you agree, {site.businessName} may text you booking confirmations, appointment reminders, cancellation and rescheduling notices, service status updates, payment reminders, and customer support messages. Message frequency varies. Message and data rates may apply.</p>
       <p><strong>How we store consent:</strong> The form saves your choice, contact details, the date and time, and the consent wording and policy versions that applied. This record is kept in your browser on your device until you clear this site’s data.</p>
       <p><strong>We do not share mobile information for marketing:</strong> No mobile information, SMS opt-in data, or consent will be shared with third parties or affiliates for marketing or promotional purposes. We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes. Service providers that help us host records, schedule service, or deliver text messages may process this information to provide those services to us.</p>
-      <p><strong>How to withdraw consent:</strong> Reply <strong>STOP</strong> to any text message, email {emailLink()}, or call {phoneLink()}. Reply <strong>HELP</strong> for assistance. Opting out of texts does not affect your ability to use our services.</p>
+      <p><strong>How to withdraw consent:</strong> Reply <strong>STOP</strong> to any text message, email {emailLink(site.supportEmail)}, or call {phoneLink()}. Reply <strong>HELP</strong> for assistance. Opting out of texts does not affect your ability to use our services.</p>
       <p>See our <a class="inline-link font-bold" href={termsPath}>Terms and Conditions</a> for the text message program terms.</p>
 
       <h2>Website Usage and Local Drafts</h2>

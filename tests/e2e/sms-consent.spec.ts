@@ -41,7 +41,7 @@ test('saves an opt-in in the browser with the keyboard and sends nothing', async
   await expect(page.getByRole('heading', { name: 'You’re Signed Up for Texts' })).toBeFocused();
   expect(await saved(page)).toMatchObject({
     status: 'opted_in', phone: '+12405550142', firstName: 'Test', lastName: 'Customer', email: 'customer@example.invalid',
-    source: 'web:/sms-consent', consentVersion: 'sms-consent-v1', privacyVersion: '2026-12-25', termsVersion: '2026-12-25',
+    source: 'web:/sms-consent', consentVersion: 'sms-consent-v1', privacyVersion: '2026-12-27', termsVersion: '2026-12-27',
     consentText: expect.stringContaining('Reply STOP to opt out'), recordedAt: expect.stringMatching(/Z$/),
   });
   expect(posts).toEqual([]);

@@ -122,7 +122,7 @@ export function SmsConsent() {
       <ConsentForm />
     </div>
     <p class="sms-consent-help">{site.businessName} is operated by {site.legalName}. Need help? Email{' '}
-      <a class="inline-link font-bold" href={`mailto:${site.email}`}>{site.email}</a> or call{' '}
+      <a class="inline-link font-bold" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> or call{' '}
       <a class="inline-link font-bold" href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}>{site.phone.replace(/^\+1\s*/, '')}</a>.</p>
   </main>;
 }

@@ -8,8 +8,8 @@ export const termsPath = '/terms-and-conditions';
 
 // Saved with every choice. Change a version whenever the matching wording changes.
 export const smsConsentVersion = 'sms-consent-v1';
-export const privacyPolicyVersion = '2026-12-25';
-export const termsVersion = '2026-12-25';
+export const privacyPolicyVersion = '2026-12-27';
+export const termsVersion = '2026-12-27';
 
 export const smsConsentText = `By checking this box, I agree to receive SMS messages from ${site.businessName} regarding appointment confirmations, reminders, service updates, payment reminders, and customer support. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for assistance. Consent to receive SMS messages is not a condition of purchase.`;
 /** The page renders the two policy names in this sentence as links. */

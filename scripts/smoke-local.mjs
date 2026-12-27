@@ -28,9 +28,9 @@ for (const path of pages) {
   assert.match(html, /<meta name="description" content="[^"]+"/);
   assert.match(html, /<meta property="og:title" content="[^"]*Premier Finish Cleaning/);
   assert.match(html, /<h1\b/);
-  assert.match(html, /11824 Coakley Cir, Rockville, MD 20852/);
+  assert.match(html, /11824 Coakley Cir Ste A, Rockville, MD 20852/);
   assert.match(html, /Mon-Sat 9 AM-6 PM/);
-  assert.match(html, /support@premierfinishcleaning\.com/);
+  assert.match(html, /hello@premierfinishcleaning\.com/);
   if (industries.includes(path)) {
     assert.match(html, /Montgomery County, MD/);
     assert.match(html, /id="process-title"/);

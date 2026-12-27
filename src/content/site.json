@@ -13,12 +13,13 @@
     "facebookUrl": "https://www.facebook.com/people/Premier-Finish-Cleaning/61597249165738/",
     "yelpUrl": "https://www.yelp.com/"
   },
-  "email": "support@premierfinishcleaning.com",
+  "email": "hello@premierfinishcleaning.com",
+  "supportEmail": "support@premierfinishcleaning.com",
   "phone": "+1 (301) 200-1859",
   "phonePlaceholder": false,
   "smsPhone": "",
   "address": {
-    "street": "11824 Coakley Cir",
+    "street": "11824 Coakley Cir Ste A",
     "city": "Rockville",
     "state": "MD",
     "postalCode": "20852"

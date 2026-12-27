@@ -34,7 +34,7 @@ test('describes each service and industry page with structured data', () => {
   expect(structuredData('/', 'standard-cleaning')).toMatchObject({
     '@type': 'LocalBusiness',
     telephone: '+1 (301) 200-1859',
-    address: { streetAddress: '11824 Coakley Cir', addressLocality: 'Rockville', addressRegion: 'MD', postalCode: '20852' },
+    address: { streetAddress: '11824 Coakley Cir Ste A', addressLocality: 'Rockville', addressRegion: 'MD', postalCode: '20852' },
   });
   expect(structuredData('/about', 'standard-cleaning')).toBeUndefined();
 });

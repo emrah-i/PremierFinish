@@ -508,7 +508,7 @@ test('uses consistent navigation and footer underline geometry', async ({ page }
   })).toEqual({ height: '11px', mask: expect.stringContaining('data:image/svg+xml') });
 
   await page.goto('/privacy-policy');
-  const legalLink = page.getByRole('main').getByRole('link', { name: 'support@premierfinishcleaning.com' }).last();
+  const legalLink = page.getByRole('main').getByRole('link', { name: 'hello@premierfinishcleaning.com' }).last();
   expect(await legalLink.evaluate(element => {
     const underline = getComputedStyle(element, '::after');
     return {
@@ -1181,7 +1181,7 @@ test('animates the Contact underlines and brightens action buttons with a glow',
       .toBe(1000);
   }
   await expect(main.locator('#contact-form').getByRole('link', { name: 'Book Online' })).toHaveCount(0);
-  await expect(main.getByText('support@premierfinishcleaning.com', { exact: true })).toBeVisible();
+  await expect(main.getByText('hello@premierfinishcleaning.com', { exact: true })).toBeVisible();
   for (const link of await page.locator('a[href^="tel:"]:has(.animated-underline), main a[href^="mailto:"]').all()) {
     const underline = link.locator('.animated-underline');
     const expanded = () => underline.evaluate(el => Math.abs(parseFloat(getComputedStyle(el, '::after').width) - el.getBoundingClientRect().width) < 1);

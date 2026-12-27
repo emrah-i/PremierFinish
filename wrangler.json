@@ -34,8 +34,8 @@
       "vars": {
         "ENVIRONMENT": "production",
         "SITE_URL": "https://premierfinishcleaning.com",
-        "EMAIL_FROM": "support@premierfinishcleaning.com",
-        "LEAD_EMAIL": "support@premierfinishcleaning.com"
+        "EMAIL_FROM": "hello@premierfinishcleaning.com",
+        "LEAD_EMAIL": "hello@premierfinishcleaning.com"
       },
       "ratelimits": [
         {

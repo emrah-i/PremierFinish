@@ -239,13 +239,14 @@ test('preserves shared underline geometry, timing, states, and reduced motion', 
 });
 
 test('styles all links on both legal pages with the shared underline', async ({ page }) => {
-  const contactEmail = ['support@premierfinishcleaning.com', 'mailto:support@premierfinishcleaning.com'];
+  const contactEmail = ['hello@premierfinishcleaning.com', 'mailto:hello@premierfinishcleaning.com'];
+  const supportEmail = ['support@premierfinishcleaning.com', 'mailto:support@premierfinishcleaning.com'];
   const contactPhone = ['(301) 200-1859', 'tel:+13012001859'];
   for (const path of ['/privacy-policy', '/terms-and-conditions']) {
     await page.goto(path);
     const main = page.getByRole('main');
-    // The SMS section and the closing Contact section each list the email address and phone number.
-    const contacts = [contactEmail, contactPhone, contactEmail, contactPhone];
+    // The SMS section lists the support address; the closing Contact section lists the general one.
+    const contacts = [supportEmail, contactPhone, contactEmail, contactPhone];
     const consent = ['Text Message Notifications', '/sms-consent'];
     const links = path === '/privacy-policy' ? [consent, ...contacts, ['Terms and Conditions', '/terms-and-conditions']] : [
       consent, ...contacts, ['Privacy Policy', '/privacy-policy'],
@@ -780,15 +781,15 @@ test('keeps vacation-rental promises limited to cleaning-first service', async (
 test('uses the business address, phone, and Contact message language', async ({ page }) => {
   await page.goto('/contact');
   const main = page.getByRole('main');
-  await expect(page.locator('.header-location')).toHaveText('11824 Coakley Cir, Rockville, MD');
+  await expect(page.locator('.header-location')).toHaveText('11824 Coakley Cir Ste A, Rockville, MD');
   for (const area of [main, page.getByRole('contentinfo')]) {
-    await expect(area.locator('.contact-links')).toContainText('11824 Coakley Cir, Rockville, MD 20852');
+    await expect(area.locator('.contact-links')).toContainText('11824 Coakley Cir Ste A, Rockville, MD 20852');
   }
   for (const area of [page.getByRole('banner'), main, page.getByRole('contentinfo')]) {
     await expect(area.getByRole('link', { name: '(301) 200-1859', exact: true })).toHaveAttribute('href', 'tel:+13012001859');
   }
-  await expect(main).toContainText('support@premierfinishcleaning.com');
-  await expect(main.locator('a[href="mailto:support@premierfinishcleaning.com"]')).toBeVisible();
+  await expect(main).toContainText('hello@premierfinishcleaning.com');
+  await expect(main.locator('a[href="mailto:hello@premierfinishcleaning.com"]')).toBeVisible();
   await expect(main).toContainText(/Monday-Saturday|Mon-Sat/i);
   await expect(main).toContainText('9 AM-6 PM');
   await expect(main).not.toContainText('Montgomery County residential cleaning');
@@ -837,7 +838,7 @@ test.describe('with JavaScript disabled', () => {
     await expect(page).toHaveURL(/\/contact$/);
     await expect(page.getByText(/JavaScript disabled.*email us/i)).toBeVisible();
     await expect(page.getByRole('contentinfo').locator(
-      'a[href="mailto:support@premierfinishcleaning.com"]'
+      'a[href="mailto:hello@premierfinishcleaning.com"]'
     )).toBeVisible();
   });
 });
