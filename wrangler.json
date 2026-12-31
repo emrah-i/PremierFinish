@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "premier-finish-cleaning",
+  "name": "premierfinish",
   "main": "src/server/index.ts",
   "compatibility_date": "2026-11-05",
   "workers_dev": false,
@@ -24,7 +24,7 @@
       "vars": { "ENVIRONMENT": "staging" }
     },
     "production": {
-      "name": "premier-finish-cleaning",
+      "name": "premierfinish",
       "workers_dev": false,
       "preview_urls": false,
       "routes": [
@@ -32,10 +32,7 @@
         { "pattern": "www.premierfinishcleaning.com", "custom_domain": true }
       ],
       "vars": {
-        "ENVIRONMENT": "production",
-        "SITE_URL": "https://premierfinishcleaning.com",
-        "EMAIL_FROM": "hello@premierfinishcleaning.com",
-        "LEAD_EMAIL": "hello@premierfinishcleaning.com"
+        "SITE_URL": "https://premierfinishcleaning.com"
       },
       "ratelimits": [
         {

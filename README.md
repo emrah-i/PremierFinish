@@ -37,7 +37,7 @@ Before production:
 
 1. Add a managed Turnstile public key to `src/content/site.json` and set the `TURNSTILE_SECRET_KEY` Worker secret.
 2. Verify `premierfinishcleaning.com` with Resend and set the `RESEND_API_KEY` Worker secret.
-3. Confirm `EMAIL_FROM` and `LEAD_EMAIL` in `wrangler.json`.
+3. Confirm the sender and inbox in `src/server/email.ts`.
 4. Optionally set `PREMIER_FINISH_ANALYTICS_TOKEN` in the build environment for cookie-free Cloudflare Web Analytics.
 
 Set `phone` in `src/content/site.json` to update the sticky banner, floating call button, footer, Contact Us page, and business structured data.

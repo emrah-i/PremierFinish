@@ -2,14 +2,12 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { contactDisclosureVersion, disclosureVersion } from '../src/shared/content';
 import { estimateFormIds } from '../src/shared/estimates';
 import { sendEstimateEmails } from '../src/server/notifications';
+import { leadEmail } from '../src/server/email';
 import type { Env } from '../src/server/env';
 
 const env: Env = {
   ASSETS: {} as Fetcher,
-  ENVIRONMENT: 'production',
   RESEND_API_KEY: 'test-key',
-  EMAIL_FROM: 'support@premier.example.invalid',
-  LEAD_EMAIL: 'support@premier.example.invalid',
 };
 const booking = {
   key: '472e8c2d-74af-4791-b8ea-a2d880405e3b',
@@ -52,7 +50,7 @@ it('sends an internal estimate request and a separate customer acknowledgment', 
   );
 
   const [lead, receipt] = JSON.parse(init?.body as string);
-  expect(lead.to).toEqual([env.LEAD_EMAIL]);
+  expect(lead.to).toEqual([leadEmail]);
   expect(lead.reply_to).toBe(booking.email);
   expect(lead.subject).toMatch(/Premier Finish.*estimate request/i);
   for (const value of [

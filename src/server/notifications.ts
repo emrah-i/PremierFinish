@@ -1,6 +1,7 @@
 import { contactDisclosure, contactDisclosureVersion, disclosure, disclosureVersion, displayedCategories, marketingConsentText, priorContactDisclosureVersion, priorEstimateDisclosureVersion, site } from '../shared/content';
 import { estimateFormIds, legacyBookingDisclosureVersion, previousDisclosureVersion, propertyTypes, reviewDisclosureVersion, type EstimateRequest, type EstimateSource } from '../shared/estimates';
 import { bookingKoala } from '../shared/booking';
+import { emailFrom as from, leadEmail as recipient } from './email';
 import type { Env } from './env';
 
 const previousDisclosure = 'Premier Finish Cleaning will use these details to review and respond to your request.';
@@ -18,8 +19,8 @@ const sources: Record<EstimateSource, string> = {
 };
 
 export async function sendEstimateEmails(env: Env, data: EstimateRequest, coverage: 'covered' | 'review') {
-  const { RESEND_API_KEY: key, EMAIL_FROM: from, LEAD_EMAIL: recipient } = env;
-  if (!key || !from || !recipient) return 'unavailable';
+  const { RESEND_API_KEY: key } = env;
+  if (!key) return 'unavailable';
   const contact = data.formId === estimateFormIds.contact;
   const estimate = data.disclosureVersion === disclosureVersion || data.disclosureVersion === priorEstimateDisclosureVersion;
   const category = displayedCategories.find(item => item.id === data.category)?.name ?? (data.category === 'other' ? 'Other' : 'Not sure');
@@ -94,8 +95,8 @@ export async function sendEstimateEmails(env: Env, data: EstimateRequest, covera
 }
 
 export async function sendFirstCleanOffer(env: Env, data: { name: string; email: string; key: string }) {
-  const { RESEND_API_KEY: key, EMAIL_FROM: from, FIRST_CLEAN_COUPON_CODE: coupon } = env;
-  if (!key || !from || !coupon?.trim() || !bookingKoala.bookingUrl) return 'unavailable';
+  const { RESEND_API_KEY: key, FIRST_CLEAN_COUPON_CODE: coupon } = env;
+  if (!key || !coupon?.trim() || !bookingKoala.bookingUrl) return 'unavailable';
 
   try {
     const response = await fetch('https://api.resend.com/emails', {
