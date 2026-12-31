@@ -42,7 +42,7 @@ function intakeGuard(action: string, offline: { message: string }, configured: (
     const local = env.ENVIRONMENT === 'staging' && localHost(url.hostname);
     const origin = context.req.header('Origin');
     const localOrigins = new Set([url.origin, 'http://127.0.0.1:5173', 'http://localhost:5173']);
-    if (!origin || (local ? !localOrigins.has(origin) : origin !== (env.SITE_URL || url.origin))) {
+    if (!origin || (local ? !localOrigins.has(origin) : origin !== (site.url || url.origin))) {
       return context.json({ message: 'Submit the form from the Premier Finish Cleaning website.' }, 403);
     }
     const contentType = context.req.header('Content-Type')?.split(';', 1)[0].trim().toLowerCase();

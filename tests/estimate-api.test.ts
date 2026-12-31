@@ -51,7 +51,6 @@ const turnstile = vi.fn<typeof fetch>();
 const email = vi.fn<typeof fetch>();
 const env: Env = {
   ASSETS: {} as Fetcher,
-  SITE_URL: origin,
   RATE_LIMITER: { limit },
   TURNSTILE_SECRET_KEY: 'synthetic-secret',
   RESEND_API_KEY: 'synthetic-resend-key',

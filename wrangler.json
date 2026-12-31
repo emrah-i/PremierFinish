@@ -31,9 +31,6 @@
         { "pattern": "premierfinishcleaning.com", "custom_domain": true },
         { "pattern": "www.premierfinishcleaning.com", "custom_domain": true }
       ],
-      "vars": {
-        "SITE_URL": "https://premierfinishcleaning.com"
-      },
       "ratelimits": [
         {
           "name": "RATE_LIMITER",
