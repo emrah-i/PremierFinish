@@ -18,7 +18,7 @@ const industries = [
   'retail-showrooms', 'medical-dental-offices', 'gyms-fitness-centers', 'churches-religious-facilities', 'schools-daycares',
 ].map(slug => `/industries/${slug}`);
 const pages = ['/', '/about', '/contact', '/privacy-policy', '/terms-and-conditions', '/sms-consent', '/book-a-cleaning', '/my-bookings',
-  '/service-areas/silver-spring', ...services.map(([path]) => path), ...industries];
+  '/service-areas', '/service-areas/silver-spring', ...services.map(([path]) => path), ...industries];
 
 for (const path of pages) {
   const response = await get(path);

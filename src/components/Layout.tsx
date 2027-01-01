@@ -1,7 +1,8 @@
 import { createEffect, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { site } from '../shared/content';
 import { bookingKoala, bookingPath, myBookingsPath } from '../shared/booking';
-import { communityRoutes } from '../shared/service-areas';
+import { serviceAreaPath } from '../shared/coverage';
+import { findCommunityRoute } from '../shared/service-areas';
 import { industryRoutes } from '../shared/industry-routes';
 import { serviceRoutes } from '../shared/service-routes';
 import { privacyPolicyPath, smsConsentPath, termsPath } from '../shared/sms-consent';
@@ -26,12 +27,6 @@ const socialLinks = [
 const shortAddress = `${site.address.street}, ${site.address.city}, ${site.address.state}`;
 const fullAddress = `${shortAddress} ${site.address.postalCode}`;
 const companyPhoneHref = site.phone && !site.phonePlaceholder ? `tel:${site.phone.replace(/[^+\d]/g, '')}` : undefined;
-
-export function ServiceAreaList() {
-  return <ul role="list"><For each={communityRoutes}>{community =>
-    <li><a class="animated-underline" href={community.href}>{community.label}</a></li>
-  }</For></ul>;
-}
 
 function Wordmark(props: { inverse?: boolean }) {
   return <a class="wordmark" href="/" aria-label={site.businessName + ' home'}>
@@ -87,27 +82,26 @@ export function useBusinessHoursTimeZone(timeZoneName: 'short' | 'long' = 'short
 }
 
 type NavigationItem = { href: string; label: string };
-type DropdownId = 'services' | 'industries' | 'service-areas';
+type DropdownId = 'services' | 'industries';
 const servicesDropdown = { id: 'services', label: 'Services', links: serviceRoutes.map(service => ({ href: service.href, label: service.navLabel })) } as const;
 const industriesDropdown = { id: 'industries', label: 'Who We Serve', links: industryRoutes } as const;
-const serviceAreasDropdown = { id: 'service-areas', label: 'Service Areas', links: communityRoutes.map(community => ({ href: community.href, label: community.label })) } as const;
 
 function HeaderLinks(props: { path: string; variant: 'desktop' | 'mobile'; visible?: boolean }) {
   const [open, setOpen] = createSignal<DropdownId>();
   const accountHref = bookingKoala.customerLoginUrl ?? myBookingsPath;
-  const lastDropdownActivation: Record<DropdownId, number> = { services: -Infinity, industries: -Infinity, 'service-areas': -Infinity };
+  const lastDropdownActivation: Record<DropdownId, number> = { services: -Infinity, industries: -Infinity };
 
   createEffect(() => {
     if (props.variant === 'mobile' && !props.visible) {
       setOpen(undefined);
       lastDropdownActivation.services = -Infinity;
       lastDropdownActivation.industries = -Infinity;
-      lastDropdownActivation['service-areas'] = -Infinity;
     }
   });
 
-  function NavLink(link: NavigationItem & { currentPath?: string }) {
-    return <a class="navigation-link" href={link.href} aria-current={props.path === (link.currentPath ?? link.href) ? 'page' : undefined}><span class="animated-underline">{link.label}</span></a>;
+  function NavLink(link: NavigationItem & { currentPath?: string; current?: boolean }) {
+    return <a class="navigation-link" href={link.href} aria-current={props.path === (link.currentPath ?? link.href) ? 'page' : undefined}
+      data-current={link.current ? '' : undefined}><span class="animated-underline">{link.label}</span></a>;
   }
 
   function toggleDropdown(id: DropdownId) {
@@ -175,7 +169,7 @@ function HeaderLinks(props: { path: string; variant: 'desktop' | 'mobile'; visib
     <NavLink label="Home" href="/" />
     <Dropdown {...servicesDropdown} />
     <Dropdown {...industriesDropdown} />
-    <Dropdown {...serviceAreasDropdown} />
+    <NavLink label="Service Areas" href={serviceAreaPath} current={!!findCommunityRoute(props.path)} />
     <NavLink label="My Bookings" href={accountHref} currentPath={myBookingsPath} />
     <NavLink label="About Us" href="/about" />
     <NavLink label="Contact Us" href="/contact" />

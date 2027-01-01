@@ -438,16 +438,96 @@ test('provides the same six services in the mobile menu', async ({ page, isMobil
   await expect(nav).toBeHidden();
 });
 
+test('shows the service area map and checks ZIP codes, cities, and addresses', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', request => requests.push(request.url()));
+  await page.goto('/service-areas');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Our Service Areas');
+  const map = main.getByRole('region', { name: 'Map of our Montgomery County service area' });
+  await map.scrollIntoViewIfNeeded();
+  await expect(map).toHaveAttribute('data-ready', '');
+  await expect(map.locator('canvas')).toBeVisible();
+
+  const field = main.getByLabel('Not sure if you’re covered?');
+  const result = main.getByRole('status');
+  await expect(field).not.toBeFocused();
+  const pin = map.locator('.service-area-pin');
+  for (const [entry, message, pinned] of [
+    ['20850', 'Yes, we serve 20850.', 'ZIP code 20850: In our service area'],
+    ['rockville', 'Yes, we serve Rockville. View Rockville', 'Rockville, MD: In our service area'],
+    ['111 Maryland Ave, Rockville, MD', 'Yes, we serve Rockville. View Rockville', 'Rockville, MD: In our service area'],
+    ['20707', 'We serve part of 20707. Contact us to confirm your address.', 'ZIP code 20707: Partly in our service area'],
+    ['Poolesville', 'Yes, we serve Poolesville.', 'Poolesville, MD: In our service area'],
+    ['Reston', 'Reston isn’t in our service area. If you’re close by, contact us to ask.', 'Reston, VA: Outside our service area'],
+    ['21201', '21201 isn’t in our service area. If you’re close by, contact us to ask.', 'ZIP code 21201: Outside our service area'],
+    ['11824 Coakley Cir', 'Add a city or ZIP code so we can check.', ''],
+  ]) {
+    await field.fill(entry);
+    await expect(result).toBeEmpty();
+    await field.press('Enter');
+    await expect(result).toHaveText(message);
+    if (pinned) await expect(pin).toHaveAttribute('aria-label', pinned);
+    else await expect(pin).toHaveCount(0);
+  }
+  // What a visitor types stays in the browser.
+  expect(requests.filter(url => /21201|20850|Ave,/i.test(url))).toEqual([]);
+  await expect(page).toHaveURL(/\/service-areas$/);
+
+  await field.fill('Rockville');
+  await main.getByRole('button', { name: 'Check', exact: true }).click();
+  await result.getByRole('link', { name: 'View Rockville' }).click();
+  await expect(page).toHaveURL(/\/service-areas\/rockville$/);
+});
+
+test('names the county when the map is clicked', async ({ page }) => {
+  await page.goto('/service-areas');
+  const map = page.getByRole('region', { name: 'Map of our Montgomery County service area' });
+  await map.scrollIntoViewIfNeeded();
+  await expect(map).toHaveAttribute('data-ready', '');
+  const box = (await map.boundingBox())!;
+  await expect(async () => {
+    // West of the listed communities, near Poolesville.
+    await map.locator('canvas').click({ position: { x: box.width * .3, y: box.height * .45 } });
+    await expect(map.locator('.service-area-card')).toHaveText('Montgomery CountyWe serve the whole county', { timeout: 1000 });
+  }).toPass();
+});
+
+test('keeps the service area list and map side by side, then stacked on tablets and phones', async ({ page }) => {
+  for (const width of [320, 390, 820, 1099, 1100, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/service-areas');
+    await expect.poll(() => page.locator('.service-areas-page').evaluate((main, stacked) => {
+      const copy = main.querySelector('.service-areas-copy')!.getBoundingClientRect();
+      const map = main.querySelector('.service-area-map')!.getBoundingClientRect();
+      const links = [...main.querySelectorAll('.service-area-list a')].map(link => link.getBoundingClientRect());
+      return links.length === 17 && links.every(link => link.height >= 44 && link.right <= copy.right + 1) &&
+        map.height >= 240 &&
+        // On desktop the towns sit in three tight columns.
+        (innerWidth < 1440 || new Set(links.map(link => link.left)).size === 3 && links.every(link => link.height < 46)) &&
+        // Beside the map, the search box fills its column and ends level with the map.
+        (stacked || Math.abs(main.querySelector('.coverage-check')!.getBoundingClientRect().right - copy.right) <= 1 &&
+          Math.abs(main.querySelector('.coverage-check')!.getBoundingClientRect().bottom - map.bottom) <= 1) && (stacked ? map.top >= copy.bottom : map.left >= copy.right && Math.abs(map.top - copy.top) < 1);
+    }, width < 1100)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    const map = page.locator('.service-area-map');
+    await map.scrollIntoViewIfNeeded();
+    await expect(map).toHaveAttribute('data-ready', '');
+  }
+});
+
 test('links each community to its own prerendered page and keeps My Bookings available', async ({ page, isMobile, request }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
   const nav = page.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' });
-  const toggle = nav.getByRole('button', { name: 'Service Areas', exact: true });
-  if (isMobile) await toggle.tap();
-  else await toggle.press('ArrowDown');
-  const links = nav.locator('[data-dropdown="service-areas"]').getByRole('link');
-  await expect(links).toHaveCount(12);
-  if (!isMobile) await expect(links.first()).toBeFocused();
+  await expect(nav.getByRole('button', { name: 'Service Areas' })).toHaveCount(0);
+  await nav.getByRole('link', { name: 'Service Areas', exact: true }).click();
+  await expect(page).toHaveURL(/\/service-areas$/);
+  await expect(page).toHaveTitle('Service Areas | Premier Finish Cleaning');
+  const areasLink = page.locator(`${isMobile ? '.mobile-nav' : '.desktop-nav'} a[href="/service-areas"]`);
+  await expect(areasLink).toHaveAttribute('aria-current', 'page');
+  const links = page.getByRole('main').getByRole('navigation', { name: 'Service areas' }).getByRole('link');
+  await expect(links).toHaveCount(17);
   const entries = await links.evaluateAll(items => items.map(link => ({ href: link.getAttribute('href')!, label: link.textContent!.trim() })));
   await Promise.all(entries.map(async ({ href, label }) => {
     const response = await request.get(href);
@@ -457,8 +537,9 @@ test('links each community to its own prerendered page and keeps My Bookings ava
     expect(html).toContain(`aria-label="Professional Cleaning Services in ${label}"`);
     expect(html).not.toContain('Maryland');
   }));
-  await links.first().click();
+  await links.filter({ hasText: /^Bethesda, MD$/ }).click();
   await expect(page).toHaveURL(/\/service-areas\/bethesda$/);
+  await expect(areasLink).toHaveAttribute('data-current', '');
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { name: 'Professional Cleaning Services in Bethesda, MD', level: 1, exact: true })).toBeVisible();
   await expect(main.locator('#hero-title .hero-title-subject')).toHaveText('Professional Cleaning Services in');
@@ -795,9 +876,7 @@ test('uses the business address, phone, and Contact message language', async ({ 
   await expect(main).not.toContainText('Montgomery County residential cleaning');
   await expect(main.getByRole('heading', { name: 'Request an Estimate' })).toHaveCount(0);
   await expect(main.getByRole('button', { name: 'Send Message' })).toBeVisible();
-  for (const community of ['Bethesda', 'Rockville', 'Silver Spring', 'Gaithersburg', 'Germantown']) {
-    await expect(main).toContainText(community);
-  }
+  await expect(main.locator('a[href^="/service-areas"]')).toHaveCount(0);
 
   for (const path of ['/privacy-policy', '/terms-and-conditions']) {
     await page.goto(path);

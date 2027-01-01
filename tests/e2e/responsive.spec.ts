@@ -14,6 +14,7 @@ const routes = [
   '/contact',
   '/book-a-cleaning',
   '/my-bookings',
+  '/service-areas',
   '/service-areas/silver-spring',
   '/privacy-policy',
   '/terms-and-conditions',
@@ -736,12 +737,12 @@ test('fits the property estimate title and keeps the close button accessible', a
 });
 
 test('contains hero titles and forms across all service, community, and property pages', async ({ page }) => {
-  test.setTimeout(65_000);
-  await page.goto('/');
-  const communityPaths = await page.locator('.desktop-nav [data-dropdown="service-areas"] a').evaluateAll(links =>
+  test.setTimeout(90_000);
+  await page.goto('/service-areas');
+  const communityPaths = await page.locator('.service-area-list a').evaluateAll(links =>
     links.map(link => link.getAttribute('href')!),
   );
-  expect(communityPaths).toHaveLength(12);
+  expect(communityPaths).toHaveLength(17);
   const paths = ['/', ...routes.filter(path => path.startsWith('/services/')),
     ...communityPaths, ...industryRoutes.map(route => route.href)];
   for (const [width, height] of [[320, 640], [768, 900], [1100, 700], [1180, 820], [1280, 700], [1440, 900], [1680, 900], [1920, 1080]]) {
@@ -1114,20 +1115,10 @@ test('stacks the Contact layout on narrow screens and aligns it on desktop', asy
       const details = main.querySelector('.contact-details')!.getBoundingClientRect();
       const panel = main.querySelector('.contact-panel')!.getBoundingClientRect();
       const stacked = getComputedStyle(main).gridTemplateColumns.split(' ').length === 1;
-      const list = main.querySelector('.contact-service-areas ul')!;
-      const columns = getComputedStyle(list).gridTemplateColumns.split(' ').length;
-      const links = [...list.querySelectorAll('a')];
-      if (columns !== ([780, 1440].includes(width) ? 3 : 2) || links.length !== 12) return false;
-      if (list.scrollWidth > list.clientWidth || (width !== 320 && links.some(link => link.getClientRects().length > 1))) return false;
       return width <= 780
         ? stacked && panel.top >= details.bottom
         : !stacked && panel.left >= details.right && Math.abs(panel.top - details.top) < 1 && Math.abs(panel.height - details.height) < 1;
     }, width)).toBe(true);
-    if (width === 1440) {
-      const communities = (await layout.locator('.contact-service-areas').boundingBox())!;
-      const formPanel = (await panel.boundingBox())!;
-      expect(formPanel.y + formPanel.height).toBeCloseTo(communities.y + communities.height, 0);
-    }
     if (width === 390 || width === 1440) {
       const message = panel.getByRole('textbox', { name: 'Message' });
       const originalHeight = (await message.boundingBox())!.height;
@@ -1160,26 +1151,24 @@ test('animates the Contact underlines and brightens action buttons with a glow',
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/contact');
   const main = page.getByRole('main');
-  for (const name of ['Bethesda, MD']) {
-    const link = main.getByRole('link', { name, exact: true });
-    expect(await link.evaluate(element => {
-      const underline = getComputedStyle(element, '::after');
-      return {
-        color: underline.backgroundColor,
-        height: underline.height,
-        width: underline.width,
-        duration: underline.transitionDuration,
-        property: underline.transitionProperty,
-      };
-    })).toEqual({
-      color: 'rgb(96, 181, 245)', height: '2px', width: '0px',
-      duration: '0.125s', property: 'width',
-    });
-    await link.hover();
-    await expect.poll(() => link.evaluate(element =>
-      Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
-      .toBe(1000);
-  }
+  const email = main.locator('.contact-email .animated-underline');
+  expect(await email.evaluate(element => {
+    const underline = getComputedStyle(element, '::after');
+    return {
+      color: underline.backgroundColor,
+      height: underline.height,
+      width: underline.width,
+      duration: underline.transitionDuration,
+      property: underline.transitionProperty,
+    };
+  })).toEqual({
+    color: 'rgb(96, 181, 245)', height: '2px', width: '0px',
+    duration: '0.125s', property: 'width',
+  });
+  await email.hover();
+  await expect.poll(() => email.evaluate(element =>
+    Math.round(parseFloat(getComputedStyle(element, '::after').width) / element.getBoundingClientRect().width * 1000)))
+    .toBe(1000);
   await expect(main.locator('#contact-form').getByRole('link', { name: 'Book Online' })).toHaveCount(0);
   await expect(main.getByText('hello@premierfinishcleaning.com', { exact: true })).toBeVisible();
   for (const link of await page.locator('a[href^="tel:"]:has(.animated-underline), main a[href^="mailto:"]').all()) {
@@ -1198,7 +1187,7 @@ test('animates the Contact underlines and brightens action buttons with a glow',
   await expect(submit).toHaveCSS('background-color', 'rgb(96, 181, 245)');
   await expect(submit).toHaveCSS('transition-duration', '0.125s');
   expect(await submit.evaluate(element => getComputedStyle(element).transitionDuration))
-    .toBe(await main.getByRole('link', { name: 'Bethesda, MD', exact: true }).evaluate(element => getComputedStyle(element, '::after').transitionDuration));
+    .toBe(await email.evaluate(element => getComputedStyle(element, '::after').transitionDuration));
   await submit.hover();
   await expect(submit).toHaveCSS('background-color', 'rgb(96, 181, 245)');
   await expect(submit).not.toHaveCSS('box-shadow', 'none');
@@ -1229,9 +1218,9 @@ test('keeps the service areas and My Bookings usable on short mobile viewports',
   await page.goto('/');
   await page.getByRole('button', { name: 'Open menu' }).click();
   const nav = page.getByRole('navigation', { name: 'Mobile navigation' });
-  await nav.getByRole('button', { name: 'Service Areas' }).click();
+  await nav.getByRole('button', { name: 'Who We Serve' }).click();
   expect(await nav.evaluate(element => element.getBoundingClientRect().bottom)).toBeLessThanOrEqual(450);
-  await expect(nav.locator('#mobile-service-areas-menu a')).toHaveCount(12);
+  await expect(nav.getByRole('link', { name: 'Service Areas', exact: true })).toHaveAttribute('href', '/service-areas');
   await nav.getByRole('link', { name: 'My Bookings' }).click();
   await expect(page).toHaveURL(/\/my-bookings$/);
   const contact = page.getByRole('main').getByRole('link', { name: 'Contact Us' });
@@ -1388,7 +1377,7 @@ test('keeps the cleaning gallery readable on tablets without upscaling modal ima
   }
 });
 
-test('stabilizes responsive dropdowns and keeps their typography and columns consistent', async ({ page }) => {
+test('stabilizes responsive dropdowns and keeps their typography consistent', async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 820 });
   await page.goto('/');
   const header = page.getByRole('banner');
@@ -1421,33 +1410,6 @@ test('stabilizes responsive dropdowns and keeps their typography and columns con
   await page.waitForTimeout(310);
   await services.click();
   await expect(services).toHaveAttribute('aria-expanded', 'false');
-
-  const areas = mobileNav.getByRole('button', { name: 'Service Areas', exact: true });
-  await areas.evaluate(button => {
-    (button as HTMLButtonElement).click();
-    (button as HTMLButtonElement).click();
-    (button as HTMLButtonElement).click();
-  });
-  await expect(areas).toHaveAttribute('aria-expanded', 'true');
-  const mobileAreaLinks = mobileNav.locator('#mobile-service-areas-menu a');
-  expect(await mobileAreaLinks.evaluateAll(links =>
-    new Set(links.map(link => Math.round(link.getBoundingClientRect().x))).size
-  )).toBe(2);
-
-  await page.setViewportSize({ width: 390, height: 820 });
-  expect(await mobileAreaLinks.evaluateAll(links =>
-    new Set(links.map(link => Math.round(link.getBoundingClientRect().x))).size
-  )).toBe(1);
-
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const desktopNav = header.getByRole('navigation', { name: 'Main navigation' });
-  const desktopAreas = desktopNav.getByRole('button', { name: 'Service Areas', exact: true });
-  await desktopAreas.click();
-  const desktopAreaLinks = desktopNav.locator('#desktop-service-areas-menu a');
-  await expect(desktopAreaLinks.first()).toBeVisible();
-  expect(await desktopAreaLinks.evaluateAll(links =>
-    new Set(links.map(link => Math.round(link.getBoundingClientRect().x))).size
-  )).toBe(2);
 });
 
 test('keeps the industry introduction and process aligned across viewport sizes', async ({ page }) => {

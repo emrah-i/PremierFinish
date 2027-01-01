@@ -6,11 +6,13 @@ import Home from './pages/Home';
 import About from './pages/About';
 import Service from './pages/Service';
 import Community from './pages/Community';
+import ServiceAreas from './pages/ServiceAreas';
 import Industry from './pages/Industry';
 import { Booking, MyBookings } from './pages/Booking';
 import { SmsConsent } from './pages/SmsConsent';
 import { Contact, Legal, NotFound } from './pages/Supporting';
 import { findServiceRoute } from './shared/service-routes';
+import { serviceAreaPath } from './shared/coverage';
 import { findCommunityRoute } from './shared/service-areas';
 import { findIndustryRoute } from './shared/industry-routes';
 import { bookingPath, myBookingsPath } from './shared/booking';
@@ -34,6 +36,7 @@ export default function App(props: { path: string }) {
     <Switch fallback={<NotFound />}>
       <Match when={path() === '/'}><Home /></Match>
       <Match when={path() === '/about'}><About /></Match>
+      <Match when={path() === serviceAreaPath}><ServiceAreas /></Match>
       <Match when={path() === '/contact'}><Contact /></Match>
       <Match when={path() === bookingPath}><Booking /></Match>
       <Match when={path() === myBookingsPath}><MyBookings /></Match>

@@ -62,6 +62,16 @@ On Who We Serve pages, use the service introduction layout in the first white se
 
 Finish cleaning pages with **What Homeowners Say About Our Services** on navy, then **Why Customers Keep Returning** with the gallery and estimate form on white, then the footer. Identify the reviews as residential on commercial pages. Show the full commercial photo collection on commercial industry pages, residential photos on the Residential Cleaning page, and a mix on the home and service pages.
 
+## Service area map
+
+The Service Areas page lists the main communities in `serviceAreas` in `src/content/site.json`, and the map outlines them and all of Montgomery County. Smaller towns are not listed, but the checker still recognizes them. After changing the list, rebuild the outlines and the ZIP codes used by the address checker:
+
+```sh
+npm run areas:build
+```
+
+The script downloads public-domain US Census boundaries and writes `service-area-map.json` and `service-area-coverage.json` in `src/content`. Street tiles come from [OpenFreeMap](https://openfreemap.org), which is free, needs no key, and has no uptime guarantee. If it is down, the outlines still appear on a plain background. The checker runs in the browser and sends nothing to a server. It pins the checked ZIP code or town on the map, listed or not, using Census points saved in `service-area-map.json`. An address is pinned at its ZIP code, or its city if it has no ZIP code, because finding the exact building would need an outside lookup service.
+
 ## Brand and imagery
 
 The header and footer use optimized copies of the supplied Premier Finish logo files. Every service image has a responsive `-480.webp` derivative. Standard, Deep, and Recurring service cards and heroes use commercial photos. Preserve the original residential assets used by the homepage, About page, and gallery.

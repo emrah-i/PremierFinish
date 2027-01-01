@@ -277,12 +277,6 @@ textarea { resize: vertical; }
 .about-copy > section:first-child h2 { margin-top: 0; }
 .contact-details > section { margin-top: 24px; }
 .contact-details h2 { margin: 0 0 8px; font-size: 1.15rem; letter-spacing: normal; }
-.contact-service-areas { container-type: inline-size; }
-.contact-service-areas ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
-@container (min-width: 28rem) {
-  .contact-service-areas ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-.contact-service-areas li { min-width: 0; overflow-wrap: anywhere; }
 .contact-page .contact-links { margin-top: 0; }
 .contact-hours dl > div { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-block: 4px; }
 .contact-panel {

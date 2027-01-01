@@ -43,12 +43,17 @@
         "specialty"
       ],
       "locations": [
+        { "city": "Aspen Hill", "state": "MD" },
         { "city": "Bethesda", "state": "MD" },
         { "city": "Chevy Chase", "state": "MD" },
         { "city": "Clarksburg", "state": "MD" },
+        { "city": "Damascus", "state": "MD" },
         { "city": "Gaithersburg", "state": "MD" },
         { "city": "Germantown", "state": "MD" },
         { "city": "Kensington", "state": "MD" },
+        { "city": "Montgomery Village", "state": "MD" },
+        { "city": "North Bethesda", "state": "MD" },
+        { "city": "North Potomac", "state": "MD" },
         { "city": "Olney", "state": "MD" },
         { "city": "Potomac", "state": "MD" },
         { "city": "Rockville", "state": "MD" },

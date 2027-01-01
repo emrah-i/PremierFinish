@@ -1,4 +1,5 @@
 import { site } from './content';
+import { serviceAreaPath } from './coverage';
 import { serviceRoutes } from './service-routes';
 import { communityRoutes } from './service-areas';
 import { industryRoutes } from './industry-routes';
@@ -11,6 +12,7 @@ export const pages: Record<string, readonly [title: string, description: string]
   '/': ['Commercial and Residential Cleaning Services in Montgomery County, MD | Premier Finish Cleaning', 'Explore commercial and residential cleaning in Montgomery County, MD. Book a home cleaning online or request an estimate for your property.'],
   '/about': [`About Us | ${titleBrand}`, 'Discover Premier Finish Cleaning’s approach to residential and commercial cleaning in Montgomery County, MD, built on quality, consistency, and clear communication.'],
   '/contact': [`Contact Us | ${titleBrand}`, `Send ${site.businessName} a message about residential cleaning or an existing booking.`],
+  [serviceAreaPath]: [`Service Areas | ${titleBrand}`, 'See where Premier Finish Cleaning works in Montgomery County, MD. Explore the service area map, find your community, or check your ZIP code.'],
   [bookingPath]: [`Book a Cleaning | ${titleBrand}`, 'Schedule residential cleaning with Premier Finish Cleaning using BookingKoala.'],
   [myBookingsPath]: [`My Bookings | ${titleBrand}`, 'Access your Premier Finish Cleaning appointments through BookingKoala.'],
   [smsConsentPath]: [`Text Message Notifications | ${titleBrand}`, `Choose whether to receive optional appointment, service, and customer support texts from ${site.businessName}.`],

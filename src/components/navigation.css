@@ -101,13 +101,6 @@ a.header-phone { text-decoration: none; }
 .nav-dropdown-panel a:is(:hover, :focus-visible, [aria-current="page"]) { background: var(--color-form-blue); }
 .nav-dropdown-panel a:focus-visible { outline-offset: -2px; }
 
-@media (min-width: 700px) {
-  [data-dropdown="service-areas"] .nav-dropdown-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: min(480px, 90vw);
-  }
-}
-
 @media (width < 1280px) {
   .site-header :is(.desktop-nav, .header-booking-action) { display: none; }
   .site-header .header-inner { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }

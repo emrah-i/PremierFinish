@@ -1,6 +1,6 @@
 import { For, Show } from 'solid-js';
 import { Icon } from '../components/Icon';
-import { ContactLinks, ServiceAreaList, useBusinessHoursTimeZone } from '../components/Layout';
+import { ContactLinks, useBusinessHoursTimeZone } from '../components/Layout';
 import { ContactForm } from '../components/estimate/Estimate';
 import { site } from '../shared/content';
 import { privacyPolicyPath, privacyPolicyVersion, smsConsentPath, termsPath, termsVersion } from '../shared/sms-consent';
@@ -23,10 +23,6 @@ export function Contact() {
             <dt>{day}</dt><dd>{hours} {timeZoneLabel()} ({timeZoneAbbreviation()})</dd>
           </div>}</For>
         </dl>
-      </section>
-      <section class="contact-service-areas" aria-labelledby="contact-areas-title">
-        <h2 id="contact-areas-title">Communities We Serve</h2>
-        <ServiceAreaList />
       </section>
     </section>
     <section id="estimate-contact" class="contact-panel rounded" aria-label="Send a message">
