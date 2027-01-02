@@ -950,7 +950,8 @@ test('caps quote-form hero actions and keeps trust columns compact below 1100 pi
   }
 });
 
-test('loads two review rows on desktop and three on smaller grids', async ({ page }) => {
+// Reviews are commented out on the site until the review data is updated. Restore with them.
+test.skip('loads two review rows on desktop and three on smaller grids', async ({ page }) => {
   for (const [width, batchSize] of [[540, 3], [541, 6], [940, 6], [941, 8]] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
@@ -964,7 +965,8 @@ test('loads two review rows on desktop and three on smaller grids', async ({ pag
   }
 });
 
-test('keeps review actions side by side until the phone breakpoint', async ({ page }) => {
+// Reviews are commented out on the site until the review data is updated. Restore with them.
+test.skip('keeps review actions side by side until the phone breakpoint', async ({ page }) => {
   for (const [width, columns] of [[620, 1], [621, 3], [1100, 3], [1101, 3], [1440, 3]] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');

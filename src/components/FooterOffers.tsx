@@ -148,7 +148,7 @@ function FirstCleanOffer(props: { registerOpener?: RegisterOfferOpener }) {
     setUnavailable(false);
     if (site.turnstileSiteKey && !verification.token()) {
       verification.start();
-      setMessage('Complete verification before requesting your code.');
+      setMessage('We’re finishing a quick security check. Please try again in a moment.');
       return;
     }
 

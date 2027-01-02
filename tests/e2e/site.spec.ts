@@ -346,11 +346,10 @@ test('renders the complete prerendered route set with unique cleaning metadata',
         color: getComputedStyle(element).backgroundColor,
       })));
       expect(sections.map(section => section.name)).toEqual([
-        'industry-page-hero', 'service-purpose', 'industry-first-clean-offer', 'process', 'customer-reviews', 'estimate-section',
+        'industry-page-hero', 'service-purpose', 'first-clean-coupon', 'process', 'estimate-section',
       ]);
       expect(sections.slice(1).map(section => section.color)).toEqual([
-        'rgb(255, 255, 255)', 'rgb(18, 51, 84)', 'rgb(255, 255, 255)',
-        'rgb(18, 51, 84)', 'rgb(255, 255, 255)',
+        'rgb(255, 255, 255)', 'rgb(18, 51, 84)', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)',
       ]);
     }
     const title = await page.title();
@@ -546,7 +545,7 @@ test('links each community to its own prerendered page and keeps My Bookings ava
   await expect(main.locator('#hero-title .hero-title-subject')).toHaveCSS('white-space', 'normal');
   await expect(main.locator('#hero-title .hero-title-location')).toHaveText('Bethesda, MD');
   await expect(main.locator('#hero-title .hero-city')).toHaveText('Bethesda');
-  for (const id of ['services', 'why-choose-us', 'process', 'customer-reviews', 'estimate-section']) {
+  for (const id of ['services', 'why-choose-us', 'process', 'first-clean-coupon', 'estimate-section']) {
     await expect(main.locator(`#${id}`)).toBeVisible();
   }
   await expect(main.getByRole('article').filter({ hasText: 'Standard Cleaning' })).toBeVisible();
@@ -628,6 +627,22 @@ test('presents all six services from the homepage and preselects their pages', a
   await expect(activeStep).toHaveCSS('border-radius', '50%');
   await expect(activeStep).toHaveCSS('transform', 'matrix(1.1, 0, 0, 1.1, 0, 0)');
   expect(await activeStep.evaluate(element => getComputedStyle(element).boxShadow)).toContain('12px 3px');
+  await expect(page.locator('#customer-reviews, .hero-google-rating')).toHaveCount(0);
+  await expect(page.locator('#first-clean-coupon + .estimate-section')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Real Spaces, Real Cleaning Results', level: 2 })).toBeVisible();
+  await expect(page.locator('#cleaning-gallery-title .natural-underline')).toHaveText('Real Cleaning Results');
+  expect((await page.getByRole('main').evaluate(element => element.outerHTML)).toLowerCase()).not.toMatch(/illus(?:trat)/);
+  for (const name of ['Book a Cleaning', 'Explore Services']) {
+    const chevron = hero.getByRole('link', { name, exact: true }).locator('svg[data-icon="chevron-right"]');
+    await expect(chevron).toHaveAttribute('aria-hidden', 'true');
+    await expect(chevron).toHaveAttribute('stroke-width', '3.2');
+  }
+});
+
+// Reviews are commented out on the site until the review data is updated. Restore with them.
+test.skip('shows the hero rating and customer reviews', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const hero = page.locator('#home-hero');
   const rating = hero.locator('.hero-copy > p + .hero-google-rating');
   await expect(rating).toHaveAttribute('href', '#customer-reviews');
   await expect(rating).toHaveCSS('cursor', 'pointer');
@@ -678,17 +693,10 @@ test('presents all six services from the homepage and preselects their pages', a
     await expect(card).toHaveCount(1);
     await expect(card.locator('p')).toHaveCount(0);
   }
-  await expect(page.getByRole('heading', { name: 'Real Spaces, Real Cleaning Results', level: 2 })).toBeVisible();
-  await expect(page.locator('#cleaning-gallery-title .natural-underline')).toHaveText('Real Cleaning Results');
-  expect((await page.getByRole('main').evaluate(element => element.outerHTML)).toLowerCase()).not.toMatch(/illus(?:trat)/);
-  for (const name of ['Book a Cleaning', 'Explore Services']) {
-    const chevron = hero.getByRole('link', { name, exact: true }).locator('svg[data-icon="chevron-right"]');
-    await expect(chevron).toHaveAttribute('aria-hidden', 'true');
-    await expect(chevron).toHaveAttribute('stroke-width', '3.2');
-  }
 });
 
-test('makes the hero review summary an interactive review-section link', async ({ page }) => {
+// Reviews are commented out on the site until the review data is updated. Restore with them.
+test.skip('makes the hero review summary an interactive review-section link', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const rating = page.locator('#home-hero .hero-google-rating');
@@ -704,10 +712,10 @@ test('links footer Explore to the homepage sections and supporting pages in orde
   await page.goto('/services/standard-cleaning');
   const explore = page.getByRole('contentinfo').locator('.footer-explore');
   await expect(explore.getByRole('link')).toHaveText([
-    'Available Services', 'Who We Serve', 'Our Process', 'Reviews', 'About Us', 'Contact Us',
+    'Available Services', 'Who We Serve', 'Our Process', 'About Us', 'Contact Us',
   ]);
 
-  for (const [label, id] of [['Available Services', 'services'], ['Who We Serve', 'why-choose-us'], ['Reviews', 'customer-reviews']]) {
+  for (const [label, id] of [['Available Services', 'services'], ['Who We Serve', 'why-choose-us']]) {
     await explore.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(`/#${id}`);
     await expect(page.locator(`#${id}`)).toBeInViewport();
@@ -769,7 +777,8 @@ test('supports service FAQs and booking calls to action', async ({ page }) => {
     if (item.heroPrice) await expect(summary.locator('strong')).toHaveText(item.heroPrice);
     if (item.heroPriceNote) await expect(summary).toContainText(item.heroPriceNote);
     await expect(page.locator('.service-page-hero .service-prices, .service-page-hero .service-price-note')).toHaveCount(0);
-    await expect(page.locator('.hero-copy > p + .hero-google-rating .hero-review-logo')).toHaveCount(3);
+    // Reviews are commented out on the site until the review data is updated. Restore with them.
+    // await expect(page.locator('.hero-copy > p + .hero-google-rating .hero-review-logo')).toHaveCount(3);
     const purpose = main.locator('.service-purpose');
     const included = main.getByRole('region', { name: "What's Included in Every Clean" });
     await expect(included.locator('#service-project-title .natural-underline')).toHaveText('Every Clean');
@@ -813,8 +822,9 @@ test('supports service FAQs and booking calls to action', async ({ page }) => {
     await expect(first).toHaveAttribute('aria-expanded', 'true');
     await first.click();
     await expect(first).toHaveAttribute('aria-expanded', 'false');
-    await expect(main.getByRole('heading', { name: 'Why Customers Keep Returning', level: 2 })).toBeVisible();
-    await expect(main.locator('#google-reviews-title .natural-underline')).toHaveText('Keep Returning');
+    // Reviews are commented out on the site until the review data is updated. Restore with them.
+    // await expect(main.getByRole('heading', { name: 'Why Customers Keep Returning', level: 2 })).toBeVisible();
+    // await expect(main.locator('#google-reviews-title .natural-underline')).toHaveText('Keep Returning');
     await expect(main.getByRole('heading', { name: 'Real Spaces, Real Cleaning Results', level: 2 })).toBeVisible();
     const photoSources = await main.locator('#estimate-section .media-carousel-item img').evaluateAll(images =>
       [...new Set(images.map(image => image.getAttribute('src')))]
@@ -823,21 +833,21 @@ test('supports service FAQs and booking calls to action', async ({ page }) => {
     expect(photoSources.filter(source => source?.startsWith('/images/gallery-commercial-'))).toHaveLength(4);
     expect(photoSources.every(source => /^\/images\/gallery-[a-z0-9-]+\.webp$/.test(source ?? ''))).toBe(true);
     await expect(main.locator(
-      '.service-page-hero, .service-purpose, #service-details, .service-faq, #customer-reviews, .estimate-section'
+      '.service-page-hero, .service-purpose, #service-details, .service-faq, #first-clean-coupon, .estimate-section'
     )).toHaveCount(6);
     expect(await main.locator(
-      '.service-page-hero, .service-purpose, #service-details, .service-faq, #customer-reviews, .estimate-section'
+      '.service-page-hero, .service-purpose, #service-details, .service-faq, #first-clean-coupon, .estimate-section'
     ).evaluateAll(nodes => nodes.map(node =>
       node.id || [...node.classList].find(name => [
         'service-page-hero', 'service-purpose', 'service-faq', 'estimate-section',
       ].includes(name))
     ))).toEqual([
       'service-page-hero', 'service-purpose', 'service-details', 'service-faq',
-      'customer-reviews', 'estimate-section',
+      'first-clean-coupon', 'estimate-section',
     ]);
     await expect(main.locator('#estimate-section #why-homeowners-return')).toHaveCount(1);
     expect(await main.locator(
-      '.service-purpose, #service-details, .service-faq, #customer-reviews, .estimate-section'
+      '.service-purpose, #service-details, .service-faq, #first-clean-coupon, .estimate-section'
     ).evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor))).toEqual([
       'rgb(255, 255, 255)', 'rgb(18, 51, 84)', 'rgb(255, 255, 255)',
       'rgb(18, 51, 84)', 'rgb(255, 255, 255)',

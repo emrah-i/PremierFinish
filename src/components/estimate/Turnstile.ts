@@ -5,6 +5,8 @@ type TurnstileApi = {
   render: (element: HTMLElement, options: {
     sitekey: string;
     action: string;
+    appearance: 'interaction-only';
+    theme: 'light';
     callback: (token: string) => void;
     'error-callback': () => void;
     'expired-callback': () => void;
@@ -67,6 +69,9 @@ export function createTurnstile(action: string, container: () => HTMLElement) {
       const widget = api.render(container(), {
         sitekey: site.turnstileSiteKey,
         action,
+        // Hidden unless Cloudflare needs the visitor to do something.
+        appearance: 'interaction-only',
+        theme: 'light',
         callback: value => { if (current === version) setToken(value); },
         'error-callback': () => { if (current === version) { setToken(''); setError(true); } },
         'expired-callback': () => { if (current === version) setToken(''); },

@@ -90,7 +90,7 @@ export function EstimateForm(props: { prefix: string; contact?: boolean; categor
     }
     if (site.turnstileSiteKey && !token()) {
       startVerification();
-      setMessage('Complete verification before sending your request.');
+      setMessage('We’re finishing a quick security check. Please try again in a moment.');
       focus('error');
       return;
     }

@@ -2,9 +2,10 @@ import { For } from 'solid-js';
 import BeforeAfterGallery from '../components/BeforeAfterGallery';
 import EstimateSection from '../components/estimate/EstimateSection';
 import HeroEstimate from '../components/estimate/HeroEstimate';
-import GoogleReviews from '../components/GoogleReviews';
+// import GoogleReviews from '../components/GoogleReviews';
+import FirstCleanCoupon, { type OpenFirstCleanOffer } from '../components/FirstCleanCoupon';
 import HeroActions from '../components/HeroActions';
-import HeroGoogleRating from '../components/HeroGoogleRating';
+// import HeroGoogleRating from '../components/HeroGoogleRating';
 import HeroTitle from '../components/HeroTitle';
 import { Icon } from '../components/Icon';
 import { Photo } from '../components/Photo';
@@ -23,7 +24,7 @@ const commercialSteps = [
   { title: 'Relax and Enjoy', description: 'Premier Finish handles coordination and billing. Share feedback or request adjustments as your property’s needs change.' },
 ];
 
-export default function Industry(props: { industry: IndustryRoute; openFirstCleanOffer: (trigger: HTMLButtonElement) => void }) {
+export default function Industry(props: { industry: IndustryRoute; openFirstCleanOffer: OpenFirstCleanOffer }) {
   const residential = () => props.industry.id === 'residential-cleaning';
   const intro = () => ({
     name: props.industry.label,
@@ -38,7 +39,7 @@ export default function Industry(props: { industry: IndustryRoute; openFirstClea
         <p class="hero-eyebrow">{cleaningEyebrow}</p>
         <HeroTitle id="industry-title" subject={props.industry.subject} location="Montgomery County, MD" />
         <p class="service-hero-summary">{props.industry.description}</p>
-        <HeroGoogleRating />
+        {/* <HeroGoogleRating /> */}
         <HeroActions workHref="#industry-services" showEstimate />
       </div>
       <HeroEstimate propertyType={props.industry.id} organizationPlaceholder={props.industry.organizationExample} />
@@ -62,31 +63,15 @@ export default function Industry(props: { industry: IndustryRoute; openFirstClea
       </section>
     </ServiceIntroduction>
 
-    <section id="industry-first-clean-offer" class="section service-page-details" aria-labelledby="industry-first-clean-offer-title">
-      <div class="shell industry-offer-content" data-reveal-group="">
-        <div class="industry-offer-stub" aria-hidden="true">
-          <span class="industry-offer-amount">10%</span>
-          <span class="industry-offer-off">OFF</span>
-        </div>
-        <div class="industry-offer-body">
-          <div>
-            <h2 id="industry-first-clean-offer-title"><span class="sr-only">Get 10% OFF </span>Your First Cleaning</h2>
-            <p>Save on your first eligible commercial or residential cleaning when you book today</p>
-          </div>
-          <button type="button" class="button button-primary rounded" aria-haspopup="dialog" aria-controls="first-clean-offer"
-            onClick={event => props.openFirstCleanOffer(event.currentTarget)}>
-            Claim Offer <Icon name="chevron-right" size={12} />
-          </button>
-        </div>
-      </div>
-    </section>
+    <FirstCleanCoupon openOffer={props.openFirstCleanOffer} />
 
     <ProcessTimeline
       title={residential() ? undefined : <>Commercial Cleaning <span class="natural-underline">Made Simple</span></>}
       steps={residential() ? undefined : commercialSteps}
     />
 
-    <GoogleReviews />
+    {/* Reviews are hidden until the review data is updated. Uncomment to restore. */}
+    {/* <GoogleReviews /> */}
 
     <EstimateSection propertyType={props.industry.id} organizationPlaceholder={props.industry.organizationExample}>
       <BeforeAfterGallery industry={props.industry.id} />

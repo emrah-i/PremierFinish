@@ -75,7 +75,7 @@ for (const path of pages) {
     assert.ok(html.includes('Cleaning Services'));
     assert.ok(html.includes('class="hero-city">Silver Spring</span>'));
     assert.match(html, /, MD/);
-    for (const section of ['services', 'why-choose-us', 'process', 'customer-reviews', 'estimate-section']) {
+    for (const section of ['services', 'why-choose-us', 'process', 'first-clean-coupon', 'estimate-section']) {
       assert.match(html, new RegExp(`id="${section}"`));
     }
   }
@@ -91,13 +91,13 @@ for (const path of pages) {
     assert.match(html, /What's Included in [^<]*<span[^>]*>Every Clean/);
     assert.match(html, /What to Know [^<]*<span[^>]*>Before You Book/);
     assert.match(html, /Real Spaces, [^<]*<span[^>]*>Real Cleaning Results/);
-    assert.match(html, /Why Customers [^<]*<span[^>]*>Keep Returning/);
+    assert.match(html, /Get 10% OFF <\/span>Your First Cleaning/);
     assert.match(html, new RegExp(`<option[^>]*value="${category}" selected`));
     assert.ok(html.includes(`href="${path}" aria-current="page"`));
     let position = -1;
     for (const marker of [
       'id="service-purpose-title"', 'id="service-project-title"', 'id="service-faq-title"',
-      'id="customer-reviews"', 'id="estimate-section"', 'id="cleaning-gallery-title"',
+      'id="first-clean-coupon"', 'id="estimate-section"', 'id="cleaning-gallery-title"',
     ]) {
       const next = html.indexOf(marker);
       assert.ok(next > position, `Expected ${marker} in order on ${path}`);

@@ -80,6 +80,8 @@ The homepage and service-page forms request estimates. The Contact form sends a 
 
 ## Reviews
 
+The reviews section, hero rating, and footer Reviews link are commented out until the review data is updated. The 10% coupon (`FirstCleanCoupon`) takes the reviews spot. To restore reviews, uncomment `GoogleReviews` and `HeroGoogleRating` in `Home.tsx`, `Service.tsx`, and `Industry.tsx`, and the link in `Layout.tsx`, then re-enable the skipped and commented-out review tests.
+
 Edit the `reviews` object in `src/content/site.json`. Set `rating`, the combined `heroCount`, the separate `googleCount`, and the public `googleUrl` for the “Review us on Google” button. Add each Google review to `entries` with `author`, `date` in `YYYY-MM-DD` format, `rating` out of five, and `text`. The counts can stay `null` until available. Empty card placeholders appear in the local preview.
 
 ## Privacy wording for review

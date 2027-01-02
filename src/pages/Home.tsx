@@ -5,9 +5,10 @@ import BookingLink from '../components/BookingLink';
 import EstimateSection from '../components/estimate/EstimateSection';
 import HeroEstimate from '../components/estimate/HeroEstimate';
 import HeroActions from '../components/HeroActions';
-import HeroGoogleRating from '../components/HeroGoogleRating';
+// import HeroGoogleRating from '../components/HeroGoogleRating';
 import HeroTitle from '../components/HeroTitle';
-import GoogleReviews from '../components/GoogleReviews';
+// import GoogleReviews from '../components/GoogleReviews';
+import FirstCleanCoupon, { type OpenFirstCleanOffer } from '../components/FirstCleanCoupon';
 import { Icon } from '../components/Icon';
 import { Photo } from '../components/Photo';
 import SectionHeading from '../components/SectionHeading';
@@ -15,7 +16,7 @@ import WhoWeServe from '../components/WhoWeServe';
 import BeforeAfterGallery from '../components/BeforeAfterGallery';
 import ProcessTimeline from '../components/ProcessTimeline';
 
-export default function Home(props: { location?: string } = {}) {
+export default function Home(props: { location?: string; openFirstCleanOffer: OpenFirstCleanOffer }) {
   const location = () => props.location ?? site.serviceAreas[0]?.shortName ?? 'Montgomery County, MD';
 
   return <main id="main-content" class="home-page" tabindex="-1">
@@ -27,7 +28,7 @@ export default function Home(props: { location?: string } = {}) {
         <p>{props.location
           ? 'Book professional cleaning online or request a FREE estimate.'
           : 'Book a home cleaning online or request an estimate for your home or business.'}</p>
-        <HeroGoogleRating />
+        {/* <HeroGoogleRating /> */}
         <HeroActions workHref="#services" />
       </div>
       <HeroEstimate />
@@ -67,7 +68,9 @@ export default function Home(props: { location?: string } = {}) {
 
     <WhoWeServe />
     <ProcessTimeline />
-    <GoogleReviews />
+    {/* Reviews are hidden until the review data is updated. Uncomment to restore. */}
+    {/* <GoogleReviews /> */}
+    <FirstCleanCoupon openOffer={props.openFirstCleanOffer} />
     <EstimateSection><BeforeAfterGallery /></EstimateSection>
   </main>;
 }

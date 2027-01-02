@@ -54,7 +54,7 @@ export const test = base.extend<{ autoOffer: boolean; browserChecks: void }>({
         const widgets = new Map();
         window.turnstile = {
           render(element, options) {
-            if (options.sitekey !== 'synthetic-browser-key' ||
+            if (options.sitekey !== 'synthetic-browser-key' || options.appearance !== 'interaction-only' ||
                 !['booking', 'booking_request', 'estimate', 'first-clean-offer'].includes(options.action)) {
               throw new Error('Unexpected Turnstile configuration');
             }

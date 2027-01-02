@@ -74,7 +74,7 @@ test('recovers from verification load failure, expiry, and server rejection', as
   const retry = form.getByRole('button', { name: 'Retry verification' });
   await expect(retry).toBeVisible();
   await button.click();
-  await expect(form.getByRole('alert')).toHaveText(/complete verification/i);
+  await expect(form.getByRole('alert')).toHaveText('We’re finishing a quick security check. Please try again in a moment.');
   expect(posts).toHaveLength(0);
 
   await page.unroute(widgetScript);
@@ -82,7 +82,7 @@ test('recovers from verification load failure, expiry, and server rejection', as
   await form.getByRole('button', { name: 'Complete test verification' }).click();
   await form.getByRole('button', { name: 'Expire test verification' }).click();
   await button.click();
-  await expect(form.getByRole('alert')).toHaveText(/complete verification/i);
+  await expect(form.getByRole('alert')).toHaveText('We’re finishing a quick security check. Please try again in a moment.');
 
   await form.getByRole('button', { name: 'Complete test verification' }).click();
   await button.click();

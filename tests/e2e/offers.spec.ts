@@ -95,19 +95,19 @@ test('stacks the ticket stub and turns its perforation on phones', async ({ page
     await page.setViewportSize({ width, height: 860 });
     await page.goto('/industries/car-dealerships');
     const offer = page.getByRole('region', { name: 'Get 10% OFF Your First Cleaning' });
-    const stub = offer.locator('.industry-offer-stub');
-    const ticket = offer.locator('.industry-offer-content');
+    const stub = offer.locator('.coupon-stub');
+    const ticket = offer.locator('.coupon-content');
     const button = offer.getByRole('button', { name: 'Claim Offer' });
-    await expect(stub.locator('.industry-offer-amount')).toHaveText('10%');
-    await expect(stub.locator('.industry-offer-off')).toHaveText('OFF');
-    await expect(stub.locator('.industry-offer-off')).toHaveCSS('border-top-width', '0px');
-    expect(await stub.locator('.industry-offer-off').evaluate(el => parseFloat(getComputedStyle(el).fontSize)))
+    await expect(stub.locator('.coupon-amount')).toHaveText('10%');
+    await expect(stub.locator('.coupon-off')).toHaveText('OFF');
+    await expect(stub.locator('.coupon-off')).toHaveCSS('border-top-width', '0px');
+    expect(await stub.locator('.coupon-off').evaluate(el => parseFloat(getComputedStyle(el).fontSize)))
       .toBeCloseTo(Math.min(44, Math.max(28, width * 0.0325)), 1);
-    await expect(stub.locator('.industry-offer-off')).toHaveCSS('letter-spacing', 'normal');
+    await expect(stub.locator('.coupon-off')).toHaveCSS('letter-spacing', 'normal');
     await expect(stub).toHaveCSS('background-color', 'rgb(96, 181, 245)');
     await expect(stub).toHaveCSS('color', 'rgb(18, 51, 84)');
     await expect(stub).toHaveCSS(width <= 700 ? 'border-bottom-style' : 'border-right-style', 'dashed');
-    await expect(offer.locator('.industry-offer-body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(offer.locator('.coupon-body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(offer.getByText('Save on your first eligible commercial or residential cleaning when you book today', { exact: true })).toBeVisible();
     await expect(button).toHaveCSS('background-color', 'rgb(96, 181, 245)');
     await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
@@ -119,11 +119,23 @@ test('stacks the ticket stub and turns its perforation on phones', async ({ page
       return outer.right - inner.right - parseFloat(getComputedStyle(body).paddingRight);
     })).toBeCloseTo(0, 0);
     await expect(ticket).toHaveCSS('border-top-width', '0px');
-    const outline = await ticket.evaluate(element => Number(getComputedStyle(element, '::before').zIndex));
-    for (const side of ['::before', '::after']) {
-      expect(await stub.evaluate((element, pseudo) => Number(getComputedStyle(element, pseudo).zIndex), side)).toBeGreaterThan(outline);
-    }
+    expect(await ticket.evaluate(element => getComputedStyle(element, '::before').content)).toBe('none');
+    await expect(ticket).toHaveCSS('box-shadow', 'none');
     expect(await offer.evaluate(section => section.scrollWidth <= section.clientWidth + 1)).toBe(true);
+  }
+});
+
+test('shows the 10% coupon once on home, community, service, and industry pages', async ({ page }) => {
+  for (const path of ['/', '/service-areas/silver-spring', '/services/standard-cleaning', '/industries/car-dealerships']) {
+    await page.goto(path);
+    await expect(page.locator('#customer-reviews, .hero-google-rating')).toHaveCount(0);
+    const coupon = page.getByRole('region', { name: 'Get 10% OFF Your First Cleaning' });
+    await expect(coupon).toHaveCount(1);
+    const claim = coupon.getByRole('button', { name: 'Claim Offer' });
+    await claim.click();
+    await expect(page.getByRole('dialog', { name: 'Unlock Your Discount' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(claim).toBeFocused();
   }
 });
 

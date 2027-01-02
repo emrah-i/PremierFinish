@@ -14,7 +14,8 @@ const footerNavigation = [
   { label: 'Available Services', href: '/#services' },
   { label: 'Who We Serve', href: '/#why-choose-us' },
   { label: 'Our Process', href: '/#process' },
-  { label: 'Reviews', href: '/#customer-reviews' },
+  // Restore with the reviews section.
+  // { label: 'Reviews', href: '/#customer-reviews' },
   { label: 'About Us', href: '/about' },
   { label: 'Contact Us', href: '/contact' },
 ];

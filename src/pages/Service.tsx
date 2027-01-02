@@ -4,9 +4,10 @@ import BookingLink from '../components/BookingLink';
 import EstimateSection from '../components/estimate/EstimateSection';
 import HeroEstimate from '../components/estimate/HeroEstimate';
 import HeroActions from '../components/HeroActions';
-import HeroGoogleRating from '../components/HeroGoogleRating';
+// import HeroGoogleRating from '../components/HeroGoogleRating';
 import HeroTitle from '../components/HeroTitle';
-import GoogleReviews from '../components/GoogleReviews';
+// import GoogleReviews from '../components/GoogleReviews';
+import FirstCleanCoupon, { type OpenFirstCleanOffer } from '../components/FirstCleanCoupon';
 import FaqAccordion from '../components/FaqAccordion';
 import { Photo } from '../components/Photo';
 import SectionHeading from '../components/SectionHeading';
@@ -15,7 +16,7 @@ import { cleaningEyebrow } from '../shared/content';
 import type { ServiceRoute } from '../shared/service-routes';
 import './service-page.css';
 
-export default function Service(props: { service: ServiceRoute }) {
+export default function Service(props: { service: ServiceRoute; openFirstCleanOffer: OpenFirstCleanOffer }) {
   return <main id="main-content" tabindex="-1" class="service-page">
     <section class={`hero service-page-hero service-page-hero-${props.service.id} quote-form-hero hero-wide-copy`}
       aria-labelledby="service-page-title" data-reveal-group="" data-reveal-children="">
@@ -26,7 +27,7 @@ export default function Service(props: { service: ServiceRoute }) {
         <p class="service-hero-summary">{props.service.summary}<Show when={props.service.heroPricing}>{pricing => <>
           {' '}Residential pricing. <strong>{pricing().emphasis}<Show when={pricing().note}> {pricing().note}</Show></strong>
         </>}</Show></p>
-        <HeroGoogleRating />
+        {/* <HeroGoogleRating /> */}
         <HeroActions workHref="#service-details" />
       </div>
       <HeroEstimate category={props.service.id} />
@@ -61,7 +62,9 @@ export default function Service(props: { service: ServiceRoute }) {
       <FaqAccordion questions={props.service.faqs} />
     </section>
 
-    <GoogleReviews />
+    {/* Reviews are hidden until the review data is updated. Uncomment to restore. */}
+    {/* <GoogleReviews /> */}
+    <FirstCleanCoupon openOffer={props.openFirstCleanOffer} />
 
     <EstimateSection category={props.service.id}><BeforeAfterGallery service={props.service.id} /></EstimateSection>
   </main>;

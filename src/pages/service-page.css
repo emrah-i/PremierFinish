@@ -162,68 +162,6 @@
 .industry-faq h4 { font-size: 1rem; font-weight: 700; }
 .industry-faq p { margin-top: 4px; color: #52504d; }
 .service-panel-heading .natural-underline::after { height: 6px; }
-.industry-offer-content {
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  overflow: hidden;
-  border-radius: 16px;
-  box-shadow: 0 12px 30px #061d3c40;
-}
-.industry-offer-content::before {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border: 1px solid var(--color-brand-blue);
-  border-radius: inherit;
-  pointer-events: none;
-  content: '';
-}
-.industry-offer-stub {
-  position: relative;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  padding: clamp(22px, 4vw, 54px);
-  background: var(--color-brand-blue);
-  color: var(--color-charcoal);
-  border-inline-end: 2px dashed var(--color-charcoal);
-}
-.industry-offer-stub::before, .industry-offer-stub::after {
-  position: absolute;
-  z-index: 2;
-  inset-inline-end: -11px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--color-charcoal);
-  content: '';
-}
-.industry-offer-stub::before { inset-block-start: -10px; }
-.industry-offer-stub::after { inset-block-end: -10px; }
-.industry-offer-amount { font-size: clamp(3.25rem, 6vw, 6rem); font-weight: 750; line-height: 1; letter-spacing: -.05em; }
-.industry-offer-off { margin-top: 8px; font-size: clamp(1.75rem, 3.25vw, 2.75rem); font-weight: 700; line-height: 1; letter-spacing: normal; }
-.industry-offer-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px 32px;
-  padding: clamp(24px, 4vw, 52px);
-  background: white;
-  color: var(--color-charcoal);
-}
-.industry-offer-body p { margin-top: 8px; color: var(--color-support); }
-.industry-offer-body .button { width: fit-content; margin-inline-start: auto; }
-
-@media (max-width: 700px) {
-  .industry-offer-content { grid-template-columns: minmax(0, 1fr); }
-  .industry-offer-body .button { margin-inline: auto; }
-  .industry-offer-stub { border-inline-end: 0; border-block-end: 2px dashed var(--color-charcoal); }
-  .industry-offer-stub::before { inset: auto auto -11px -10px; }
-  .industry-offer-stub::after { inset: auto -10px -11px auto; }
-}
-
 @media (min-width: 1280px) {
   .industry-page .hero.industry-page-hero h1 { font-size: clamp(2.75rem, 3.8vw, 3.55rem); }
 }
